@@ -1,5 +1,0 @@
-# Optional deep-learning extra for the E7 CNN extension (notebook 07).
-# The classical pipeline, the tests and CI do not need this file.
-# The CPU wheel index keeps the download near 130 MB instead of pulling CUDA.
---extra-index-url https://download.pytorch.org/whl/cpu
-torch>=2.2

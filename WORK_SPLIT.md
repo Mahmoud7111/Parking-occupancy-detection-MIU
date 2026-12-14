@@ -24,7 +24,7 @@ DEV A: evaluation code + demo overlay  <-------------- predictions from DEV B's 
 | Owns | Environment, repo, dataset loading, sampling, CLAHE, spot cropping, the crop table, split definitions (R1–R5), evaluation code, the full-image demo | Edge-based segmentation, all features, threshold baseline, SVM tuning, Random Forest, ablations (E1–E6), error analysis |
 | Source files | `config.py`, `data.py`, `preprocess.py`, `crops.py`, `evaluate.py`, `demo.py` | `features.py`, `models.py` |
 | Notebooks | 01, 02, 06 | 03, 04, 05 |
-| Future work | A CNN/YOLO comparison on the same crops and splits (deferred; see README Future work) | Supports with feature/error discussion |
+| Future work | A CNN/YOLO comparison on the same data and splits (deferred; see README Future work) | Supports with feature/error discussion |
 | Report sections | Dataset, acquisition, enhancement, ROI extraction, evaluation protocol, demo | Segmentation, morphology, features, classification, results, error analysis |
 
 **One owner per file and per notebook.** The other dev reads and reviews it but doesn't edit it without asking. This is what prevents Git merge conflicts, especially in notebooks.
@@ -108,7 +108,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | done |
 | A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | done |
 | A10 | **Checkpoint review (13 Dec)**; the CNN/YOLO comparison is deferred to future work and no extension code is written | 13 Dec | checkpoint passed | Checkpoint passed; the comparison is documented under Future work in README | future work |
-| A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | not started |
+| A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | in progress (Dev B review pending) |
 
 **Notes**
 
@@ -180,7 +180,7 @@ Both devs should understand the whole pipeline at a basic level, because either 
 | 9. Results table and discussion | Both |
 | 10. Error analysis | Dev B |
 | 11. Demo | Dev A |
-| 12. Extension: deep learning comparison | Dev A |
+| 12. Future work: deep-learning comparison (not implemented) | Dev A |
 | 13. Limitations and conclusion | Both |
 
 Slides: each dev presents the sections they wrote and prepares one question about the other's part.

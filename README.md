@@ -667,7 +667,7 @@ Cut in this order: Random Forest (E6) → HOG → Otsu comparison. Never cut the
 
 - Automatic detection of spot positions
 - Better shadow handling
-- A deep-learning comparison on the same 64×64 crops and R1–R4 splits, such as a small CNN or a YOLO detector trained end to end, evaluated with the existing `report()` so it is directly comparable to E1–E6
+- A deep-learning comparison on the same data and R1–R4 splits: a small CNN on the 64×64 crops or a YOLO detector on the full frames, evaluated with the existing `report()` so it is directly comparable to E1–E6
 
 ## Authors
 

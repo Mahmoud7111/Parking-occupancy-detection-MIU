@@ -20,6 +20,10 @@ def test_features_returns_a_fixed_length_finite_vector():
     vector = features.features(_crop())
 
     assert features.FEATURE_COUNT == 341
+    assert len(features.FEATURE_NAMES) == features.FEATURE_COUNT
+    assert len(set(features.FEATURE_NAMES)) == features.FEATURE_COUNT
+    assert features.FEATURE_NAMES[:3] == ("edge_density", "gray_mean", "gray_std")
+    assert features.FEATURE_NAMES[-1] == "blob_area_ratio"
     assert vector.shape == (features.FEATURE_COUNT,)
     assert vector.dtype == np.float32
     assert np.all(np.isfinite(vector))

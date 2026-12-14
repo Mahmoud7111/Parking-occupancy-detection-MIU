@@ -7,7 +7,14 @@ from typing import Any
 
 from . import config
 
-FEATURE_COUNT = 341
+FEATURE_NAMES = (
+    ("edge_density", "gray_mean", "gray_std")
+    + tuple(f"lbp_{index:02d}" for index in range(10))
+    + ("hsv_saturation_mean", "hsv_saturation_std", "hsv_value_std")
+    + tuple(f"hog_{index:03d}" for index in range(324))
+    + ("blob_area_ratio",)
+)
+FEATURE_COUNT = len(FEATURE_NAMES)
 
 
 def features(crop_bgr: Any) -> Any:

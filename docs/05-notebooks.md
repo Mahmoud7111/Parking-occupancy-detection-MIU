@@ -17,13 +17,13 @@ Run from the repo root so the relative paths in `src/config.py` resolve. The not
 | `01_load_and_check` | load the dataset, confirm lots/weather, draw polygons on one image | `results/figures/check.jpg` | nothing |
 | `02_build_crops` | crop every spot, enhance, write the crop table | `results/figures/crops_{grid,pair,sample_crops,full_crops_grid}.png`, `data/crops/`, `data/crops.csv`, the E5 no-CLAHE set, `results/tables/crops_*` | nothing |
 | `03_features_baseline` | features + threshold baseline | `results/tables/metrics_E1_R1_edge-density_threshold.csv`, the count-error table and the confusion figure | notebook 02 output |
-| `04_svm_and_cross_lot` | SVM tuning, E2–E4, cross-lot runs R1–R4, saves the demo model | `results/tables/r1_model_comparison.csv`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `results/models/svm.joblib` | notebook 02 output |
+| `04_svm_and_cross_lot` | SVM tuning, E2–E4, cross-lot runs R1–R4, E5 CLAHE ablation, E6 Random Forest and feature importance | existing E1–E4 tables; B7 writes `e5_clahe_ablation.csv`, `e6_random_forest_cross_lot.csv`, `e6_feature_importance.csv` and matching figures | both A5 crop sets for E5; CLAHE crops and E4 SVM results for E6 |
 | `05_error_analysis` | wrong predictions grouped by cause | `results/tables/error_{analysis_metrics,by_lot,by_weather,examples,review,review_summary}.csv`, `results/figures/{error_examples,error_causes}.png` | notebook 04 |
 | `06_demo_overlay` | full-frame occupancy predictions on annotated PKLot polygons | annotated images in `results/figures/` | local PKLot images/annotations and a compatible saved model |
 
 `feature_matrix()` accepts `cache=`; the notebooks pass `config.FEATURES_NPZ` (`data/features.npz`, not tracked). The first run extracts all 75,534 crops, later runs load the matrix, and a changed `crops.csv` invalidates it. OpenCV and scikit-image are required for this step, not for CI.
 
-Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, and saves the demo model; 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available.
+Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, and saves the demo model. Its E5/E6 sections report a clear blocked status instead of writing results when the crop assets are missing. Notebook 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available.
 
 ## The notebook → `src` rule
 

@@ -93,7 +93,7 @@ Run each on R1–R4 and report one table: rows are experiments, columns are runs
 
 ## Results
 
-Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 are measured; E5 (no CLAHE) and E6 (Random Forest) are not. E2/E3 were run on R1 only. R5 was not run. Every value below comes from a CSV in `results/tables/` (`metrics_*`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `error_analysis_metrics.csv`).
+Cells are F1 scores for the occupied class. Empty cells were not measured. E1–E4 are measured; E5 (no CLAHE) and E6 (Random Forest) are implemented in notebook 04 but still need execution. This checkout does not contain `data/crops.csv`, `data/crops_no_clahe.csv`, or their crop images, so no B7 metrics or feature rankings are available yet. E2/E3 were run on R1 only. R5 was not run. Every value below comes from a CSV in `results/tables/` (`metrics_*`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `error_analysis_metrics.csv`).
 
 | ID | R1 | R2 | R3 | R4 | R5 |
 |---|---|---|---|---|---|
@@ -103,6 +103,8 @@ Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 ar
 | E4 | 0.8529 | 0.7568 | 0.5832 | 0.9398 | |
 | E5 | | | | | |
 | E6 | | | | | |
+
+E5/E6 methods, output paths and execution status are documented in [`docs/07-model-experiments.md`](docs/07-model-experiments.md). Do not fill their cells until the experiments have run against both crop sets and the required CLAHE crops.
 
 ### Deep learning (future work)
 

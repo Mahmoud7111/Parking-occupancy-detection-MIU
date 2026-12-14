@@ -128,7 +128,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | B4 | Threshold baseline (E1): pick threshold on train, test on R1 | 8–9 Dec | B3, A7 | E1 F1 recorded; threshold never tuned on test | done |
 | B5 | LBP-only, HOG-only, all-features SVM (E2–E4), scaling and class weights | 9–10 Dec | B3, A7 | E2–E4 rows filled for at least R1 | done |
 | B6 | Grouped tuning (GroupKFold by date), cross-lot runs R1–R4 | 10–12 Dec | B5, A8 | Best `C`/`gamma` recorded; E4 results for R1–R4 complete | done |
-| B7 | CLAHE ablation (E5) and Random Forest with feature importance (E6) | 11–12 Dec | B6 | E5 uses A's non-CLAHE crops; E6 row plus an importance plot | not started |
+| B7 | CLAHE ablation (E5) and Random Forest with feature importance (E6) | 11–12 Dec | B6 | E5 uses A's non-CLAHE crops; E6 row plus an importance plot | blocked — implementation is ready, but crop CSVs/images are absent from this checkout, so no measured outputs exist |
 | B8 | Error analysis: 10–15 wrong crops, group by cause, per-weather results | 12–14 Dec | B6 | Failure grid saved; causes grouped into the four categories | done |
 | B9 | Save the final model for the demo (`joblib`) | **11 Dec** | B6 | Dev A can load the model and run the demo | done |
 | B10 | Report sections for the B half | 12–16 Dec | | Sections reviewed by Dev A | not started |

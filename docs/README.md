@@ -13,6 +13,7 @@ Read in order the first time. Each file is self-contained afterwards.
 | 4 | [`04-loading-data.md`](04-loading-data.md) | Building the FiftyOne dataset offline, field names, known traps |
 | 5 | [`05-notebooks.md`](05-notebooks.md) | Kernel setup, run order, the notebook → `src/` rule |
 | 6 | [`06-ci.md`](06-ci.md) | What CI checks, what it deliberately skips, how to run it locally |
+| 7 | [`07-model-experiments.md`](07-model-experiments.md) | E5 paired CLAHE ablation, E6 Random Forest protocol, outputs and measured status |
 | — | [`HANDOFF.md`](HANDOFF.md) | What Dev B receives: counts, hashes, load/confirm snippet, caveats |
 
 ## Status
@@ -34,12 +35,15 @@ What is actually built right now, versus what is a stub waiting for you.
 | Split definition (R1–R5) | `src/data.py` `get_split()` / `get_run()` | done: by-lot and by-day, presets in `RUNS`, image-level leak check; sizes in `results/tables/split_summary.csv` |
 | Features | `src/features.py` | done: 341 values (edge density, gray stats, 10-bin LBP, HSV stats, 324 HOG, blob area ratio) and `feature_matrix()` with a rebuild-on-change cache |
 | Threshold baseline + SVM | `src/models.py` | done: train-only edge-density threshold, grouped-CV tuned RBF SVM, `save_model()` |
+| E5 CLAHE ablation + E6 Random Forest (B7) | `src/models.py`, `notebooks/04_svm_and_cross_lot.ipynb` | implemented; execution blocked because the local CLAHE/no-CLAHE crop tables and images are absent; no B7 metrics or importance ranking are claimed |
 | Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
 | Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
 | Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
 | CI (lint, tests, docs, notebooks) | `.github/workflows/ci.yml` | done, see [`06-ci.md`](06-ci.md) |
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.
+
+B7's code and reproducibility contract are described in [`07-model-experiments.md`](07-model-experiments.md). Its status remains blocked until the saved E5/E6 tables and figures can be generated from the real crop assets.
 
 ## Keeping these docs true
 

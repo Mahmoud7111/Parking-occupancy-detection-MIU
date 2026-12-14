@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -183,6 +184,108 @@ def train_svm(
     )
     search.fit(X, y, groups=group_array)
     return search
+
+
+def train_random_forest(
+    X_train: Any,
+    y_train: Any,
+    groups: Any,
+    n_jobs: int | None = None,
+) -> Any:
+    """Tune a class-weighted Random Forest with five date-grouped folds."""
+    import numpy as np
+    import pandas as pd
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import GridSearchCV, GroupKFold
+
+    X = np.asarray(X_train)
+    y = np.asarray(y_train)
+    group_array = np.asarray(groups)
+
+    if X.ndim != 2:
+        raise ValueError("X_train must be a two-dimensional feature matrix")
+    if X.shape[0] == 0:
+        raise ValueError("X_train is empty")
+    if X.shape[1] == 0:
+        raise ValueError("X_train has no feature columns")
+    if not np.issubdtype(X.dtype, np.number):
+        raise ValueError("X_train must contain numeric feature values")
+    if not np.all(np.isfinite(X)):
+        raise ValueError("X_train contains NaN or infinite values")
+
+    _validate_class_labels(y, "y_train")
+    y = y.reshape(-1)
+    if y.shape[0] != X.shape[0]:
+        raise ValueError("X_train and y_train must have the same number of rows")
+    if group_array.ndim != 1:
+        raise ValueError("groups must be a one-dimensional array")
+    if group_array.shape[0] != X.shape[0]:
+        raise ValueError("groups must have one value per training row")
+    if np.asarray(pd.isna(group_array)).any():
+        raise ValueError("groups contains missing values")
+    if np.unique(y).size != 2:
+        raise ValueError("y_train must contain both classes 0 and 1")
+    if np.unique(group_array).size < 5:
+        raise ValueError(
+            "train_random_forest requires at least 5 distinct date groups "
+            "for 5-fold GroupKFold"
+        )
+
+    estimator = RandomForestClassifier(
+        class_weight="balanced",
+        random_state=config.SEED,
+        n_jobs=1,
+    )
+    parameter_grid = {
+        "n_estimators": [100, 200],
+        "max_depth": [None, 20],
+        "min_samples_split": [2, 5],
+        "min_samples_leaf": [1, 2],
+    }
+    search = GridSearchCV(
+        estimator=estimator,
+        param_grid=parameter_grid,
+        scoring="f1",
+        cv=GroupKFold(n_splits=5),
+        refit=True,
+        error_score="raise",
+        n_jobs=n_jobs,
+    )
+    search.fit(X, y, groups=group_array)
+    return search
+
+
+def feature_importance(model: Any, feature_names: Sequence[str]) -> Any:
+    """Return validated feature importances sorted from highest to lowest."""
+    import numpy as np
+    import pandas as pd
+
+    if isinstance(feature_names, str):
+        raise TypeError("feature_names must be a sequence of unique names")
+    names = list(feature_names)
+    if not names or any(not isinstance(name, str) or not name for name in names):
+        raise ValueError("feature_names must contain non-empty strings")
+    if len(set(names)) != len(names):
+        raise ValueError("feature_names must be unique")
+
+    values = getattr(model, "feature_importances_", None)
+    if values is None:
+        raise TypeError("model must expose feature_importances_")
+    importances = np.asarray(values, dtype=np.float64)
+    if importances.ndim != 1:
+        raise ValueError("feature_importances_ must be one-dimensional")
+    if importances.shape[0] != len(names):
+        raise ValueError(
+            "feature_importances_ and feature_names must have the same length"
+        )
+    if not np.all(np.isfinite(importances)) or np.any(importances < 0):
+        raise ValueError("feature_importances_ must contain finite non-negative values")
+
+    return (
+        pd.DataFrame({"feature": names, "importance": importances})
+        .sort_values("importance", ascending=False, kind="stable")
+        .reset_index(drop=True)
+    )
 
 
 def save_model(model: Any, path: str | Path | None = None) -> Path:

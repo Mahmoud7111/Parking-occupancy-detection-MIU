@@ -24,7 +24,7 @@ What is actually built right now, versus what is a stub waiting for you.
 | Environment + kernel | `.venv`, kernel `ip-parking` | done, verified |
 | Dataset download + import | `src/data.py`, `scripts/fetch_pklot.py` | done, 4,197 images in `PKLot` |
 | Load + polygon check (A2) | `notebooks/01`, `results/figures/check.jpg` | done, run and verified |
-| Notebook scaffolding | `notebooks/01…07` | done, cells are starting points |
+| Notebook scaffolding | `notebooks/01…06` | done, cells are starting points |
 | Spot cropping (A3) | `src/crops.py` | done: `order_points` + `crop_spot`, verified on 20 crops (`results/figures/crops_grid.png`) |
 | CLAHE enhancement | `src/preprocess.py` | done: `enhance()` (LAB, CLAHE on L) |
 | Hand-off crop table (A4) | `notebooks/02` Part 2a, `src/crops.py` `build_crops()` | done: 300 CLAHE crops from `pucpr` in `data/crops.csv` + `data/crops/` |
@@ -37,7 +37,6 @@ What is actually built right now, versus what is a stub waiting for you.
 | Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
 | Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
 | Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
-| CNN external test (A10) | `notebooks/07`, `src/cnn.py`, `results/tables/cnn_cross_lot.csv` | done: optional small CNN on the same crops and R1–R4 splits, reported separately from E1–E6 |
 | CI (lint, tests, docs, notebooks) | `.github/workflows/ci.yml` | done, see [`06-ci.md`](06-ci.md) |
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.

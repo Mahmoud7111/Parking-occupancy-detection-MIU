@@ -63,7 +63,6 @@ Everything below is the path a single image takes.
 | 7 | Baseline + models | `src/models.py` | 03, 04 | fitted model, `results/models/svm.joblib` | done (B4–B6, B9) |
 | 8 | Metrics | `src/evaluate.py` | 04, 05 | tables, confusion matrix | done (A8: metrics, breakdown, count error) |
 | 9 | Demo overlay | `src/demo.py` | 06 | annotated image | done (A9/B9: overlay + free-space count) |
-| 10 | External CNN test | `src/cnn.py` | 07 | `results/tables/cnn_cross_lot.csv` | done (A10: optional, not an E-row) |
 
 Stubs are real files with final function names and `raise NotImplementedError`, so the interfaces are settled before the implementations are.
 
@@ -102,14 +101,14 @@ The frozen hand-off record — exact counts, SHA-256 fingerprints, a pandas-only
 
 **Splits** — `get_split(df, train_lots, test_lots)` returns `(train_df, test_df)` for R1–R4; `get_split(df, lot="pucpr", train_fraction=0.7)` sorts that lot's dates and trains on the first 70% of *whole days* for R5. Never a row-level random split. `data.RUNS` holds the five presets and `get_run(df, "R3")` dispatches to them. Both forms raise if an image would appear on both sides, and the split sizes are recorded in `results/tables/split_summary.csv`.
 
-**Model artefacts** — `results/models/<experiment>_<run>_<model>.pkl`, e.g. `E4_R1_svm.pkl`, so a row of the results table traces back to a file. The CNN saves weights as `results/models/cnn_<run>.pt`; `.pt` is gitignored like the joblib files.
+**Model artefacts** — `results/models/<experiment>_<run>_<model>.pkl`, e.g. `E4_R1_svm.pkl`, so a row of the results table traces back to a file.
 
 ## Experiments and runs
 
 | | |
 |---|---|
 | Runs | R1–R4 cross-lot, R5 in-lot by day |
-| Experiments | E1 threshold, E2 LBP, E3 HOG, E4 all features, E5 no CLAHE, E6 Random Forest; the CNN is an external test, not an E-row |
+| Experiments | E1 threshold, E2 LBP, E3 HOG, E4 all features, E5 no CLAHE, E6 Random Forest |
 | Reported | F1 per experiment × run, plus accuracy/precision/recall, confusion matrices, per-lot and per-weather breakdowns |
 | Headline | average absolute error of the free-space count per image |
 
@@ -117,4 +116,4 @@ Each cell of the results table should be reproducible from a stored model file p
 
 ## Order of work
 
-The dependency chain is strictly left to right: nothing downstream can start before the crop table exists, and the crop table needs cropping plus enhancement. That is why `01 → 02 → 03 → 04 → 05 → 06` is the notebook order and not a stylistic choice. Notebook 07 branches off after 04 and reuses the same crops and splits, which is what makes the CNN a fair comparison rather than a separate project.
+The dependency chain is strictly left to right: nothing downstream can start before the crop table exists, and the crop table needs cropping plus enhancement. That is why `01 → 02 → 03 → 04 → 05 → 06` is the notebook order and not a stylistic choice.

@@ -9,7 +9,6 @@ CROPS_NO_CLAHE_CSV = DATA / "crops_no_clahe.csv"
 FEATURES_NPZ = DATA / "features.npz"
 RESULTS = ROOT / "results"
 MODEL_PATH = RESULTS / "models" / "svm.joblib"
-CNN_MODEL_PATH = RESULTS / "models" / "cnn.pt"
 
 SEED = 42
 CROP_SIZE = 64

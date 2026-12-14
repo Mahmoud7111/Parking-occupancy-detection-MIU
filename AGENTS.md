@@ -4,7 +4,7 @@ Rules for any AI assistant working in this repo. Read this before touching code.
 
 ## 1. What this repo is
 
-Course project, two developers: classify parking spaces as occupied or empty from PKLot crops, using classical features (edge density, LBP, HOG, colour, blob) and SVM / Random Forest, evaluated **cross-lot** (train on one lot, test on another) so the numbers are honest. A small CNN is an optional extension, only after the classical pipeline works.
+Course project, two developers: classify parking spaces as occupied or empty from PKLot crops, using classical features (edge density, LBP, HOG, colour, blob) and SVM / Random Forest, evaluated **cross-lot** (train on one lot, test on another) so the numbers are honest. A CNN/YOLO comparison is listed as future work and is not part of this submission.
 
 Python 3.11, `venv` (never conda), FiftyOne for the dataset, notebooks for exploration, `src/` for reusable code.
 

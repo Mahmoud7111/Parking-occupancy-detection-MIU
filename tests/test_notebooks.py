@@ -12,7 +12,7 @@ KERNEL = "ip-parking"
 
 def test_all_notebooks_are_present():
     names = [path.name for path in NOTEBOOKS]
-    for expected in ("01_load_and_check.ipynb", "02_build_crops.ipynb", "07_extension_cnn.ipynb"):
+    for expected in ("01_load_and_check.ipynb", "02_build_crops.ipynb", "04_svm_and_cross_lot.ipynb"):
         assert expected in names
 
 

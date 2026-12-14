@@ -104,9 +104,9 @@ Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 ar
 | E5 | | | | | |
 | E6 | | | | | |
 
-### External test: small CNN (not part of the main pipeline)
+### Deep learning (future work)
 
-Notebook 07 trains a small CNN on the same 64x64 crops and R1–R4 splits. It is an **optional side test**, not an E-row: it needs PyTorch (`requirements-cnn.txt`), which the main pipeline and CI deliberately do not install, and its output is kept in a separate table, `results/tables/cnn_cross_lot.csv`. Read it as a check on what learned pixels can do, not as one of the hand-crafted experiments the report is built on.
+A deep-learning comparison (a small CNN or YOLO on the same 64×64 crops and R1–R4 splits) is **not** part of this submission, so it has no row in the results table and no code in `src/`. It is listed under [Future work](#future-work).
 
 ## Project structure
 
@@ -117,7 +117,6 @@ Parking-occupancy-detection/
 ├── AGENTS.md               rules for AI assistants working in this repo
 ├── requirements.txt
 ├── requirements-dev.txt    pytest, ruff, nbformat — not the ML stack
-├── requirements-cnn.txt    optional PyTorch for the CNN external test
 ├── pyproject.toml          ruff and pytest configuration
 ├── .gitignore
 ├── .github/workflows/      CI: lint, tests, dependency resolution
@@ -134,8 +133,7 @@ Parking-occupancy-detection/
 │   ├── 03_features_baseline.ipynb
 │   ├── 04_svm_and_cross_lot.ipynb
 │   ├── 05_error_analysis.ipynb
-│   ├── 06_demo_overlay.ipynb
-│   └── 07_extension_cnn.ipynb   CNN external test on the same crops and splits
+│   └── 06_demo_overlay.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── config.py           constants: seed, crop size, paths
@@ -144,7 +142,6 @@ Parking-occupancy-detection/
 │   ├── crops.py            order_points, crop_spot, build_crops
 │   ├── features.py         edge density, LBP, HSV, HOG, blob ratio
 │   ├── models.py           threshold baseline, SVM training
-│   ├── cnn.py              optional CNN external test (lazy PyTorch import)
 │   ├── evaluate.py         metrics, confusion matrix, count error
 │   └── demo.py             draw results on the full image
 ├── scripts/
@@ -268,14 +265,6 @@ python -m ipykernel install --user --name ip-parking --display-name "Python 3.11
 
 The notebooks are already configured to use the `ip-parking` kernel. Re-run this after recreating `.venv`.
 
-The CNN external test (notebook 07) needs PyTorch, which is deliberately **not** in `requirements.txt`: the classical pipeline, the tests and CI do not need it. Install the CPU build, about 130 MB:
-
-```bash
-pip install -r requirements-cnn.txt
-```
-
-`requirements-cnn.txt` points pip at PyTorch's CPU wheel index, so a Linux install does not drag in ~2.5 GB of CUDA libraries. Without it, notebook 07 skips with a clear message and the external-test table stays empty.
-
 ### 5. Create the folder skeleton
 
 The files from Git are already there; create any missing folders (Command Prompt, Windows, with `.venv` active):
@@ -343,7 +332,6 @@ Pick the **Python 3.11 (ip-parking)** kernel in each notebook. If it is missing,
 | `04_svm_and_cross_lot` | SVM tuning and cross-lot runs R1–R4 |
 | `05_error_analysis` | Wrong predictions grouped by cause |
 | `06_demo_overlay` | Full-image demo with colored spots and a free-spot count |
-| `07_extension_cnn` | Optional CNN external test on the same crop files and R1–R4 splits, separate from E1–E6 |
 
 ## Configuration
 
@@ -561,7 +549,7 @@ DEV A: evaluation code + demo overlay  <-------------- predictions from DEV B's 
 | Owns | Environment, repo, dataset loading, sampling, CLAHE, spot cropping, the crop table, split definitions (R1–R5), evaluation code, the full-image demo | Edge-based segmentation, all features, threshold baseline, SVM tuning, Random Forest, ablations (E1–E6), error analysis |
 | Source files | `config.py`, `data.py`, `preprocess.py`, `crops.py`, `evaluate.py`, `demo.py` | `features.py`, `models.py` |
 | Notebooks | 01, 02, 06 | 03, 04, 05 |
-| Extension | CNN on crops (notebook 07), after the checkpoint | Supports with feature/error discussion |
+| Future work | A CNN/YOLO comparison on the same crops and splits (not implemented; see [Future work](#future-work)) | Supports with feature/error discussion |
 | Report sections | Dataset, acquisition, enhancement, ROI extraction, evaluation protocol, demo | Segmentation, morphology, features, classification, results, error analysis |
 
 **One owner per file and per notebook.** The other dev reads and reviews it but doesn't edit it without asking — this prevents merge conflicts, especially in notebooks.
@@ -574,7 +562,7 @@ DEV A: evaluation code + demo overlay  <-------------- predictions from DEV B's 
 | **5 Dec** | **Hand-off 1:** small sample table of ~300 crops from one lot → Dev B |
 | **7 Dec** | **Hand-off 2:** full `crops.csv` + crops folder → Dev B |
 | **11 Dec** | First working model (joblib) from Dev B → Dev A's demo |
-| **13 Dec** | **Checkpoint:** A results and demo working? Then start the CNN extension, else skip it |
+| **13 Dec** | **Checkpoint:** are the A results and the demo working? If yes, move to report polish; the CNN/YOLO comparison is future work |
 | 15 Dec | Code freeze — afterwards only bug fixes and report work |
 | 18 Dec | Submit (19 Dec is a buffer, not a work day) |
 
@@ -595,7 +583,7 @@ The delivered snapshot, exact counts, SHA-256 hashes and a one-minute confirmati
 | A7 | `get_split` for R1–R5 (cross-lot and by-day) | 7–8 Dec | A5 |
 | A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 |
 | A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + a model from Dev B |
-| A10 | **Checkpoint review (13 Dec)**, then CNN extension on the same crops, splits and `report` function | 13–15 Dec | checkpoint passed |
+| A10 | **Checkpoint review (13 Dec)**; the CNN/YOLO comparison is deferred to future work, so no extension code is written | 13 Dec | checkpoint passed |
 | A11 | Report sections for the A half | 12–16 Dec | |
 
 Also: for E5, Dev A saves a **second crop set without CLAHE**. Dev B asks for it by **9 Dec**.
@@ -642,7 +630,7 @@ After each hand-off, spend 15 minutes explaining your part to the other dev.
 
 ### If time runs short
 
-Cut in this order: CNN/YOLO extension → Random Forest (E6) → HOG → Otsu comparison. Never cut the cross-lot evaluation, the baseline, or the demo.
+Cut in this order: Random Forest (E6) → HOG → Otsu comparison. Never cut the cross-lot evaluation, the baseline, or the demo.
 
 ## Definition of done
 
@@ -653,7 +641,6 @@ Cut in this order: CNN/YOLO extension → Random Forest (E6) → HOG → Otsu co
 - [ ] Demo: at least 2 images with colored spots and a free-spot count, plus one failure case
 - [ ] README with setup steps and run order
 - [ ] Report and slides finished and reviewed by both devs
-- [ ] (Extra) CNN or YOLO comparison on the same splits
 
 ## Troubleshooting
 
@@ -680,7 +667,7 @@ Cut in this order: CNN/YOLO extension → Random Forest (E6) → HOG → Otsu co
 
 - Automatic detection of spot positions
 - Better shadow handling
-- A larger CNN or transfer learning on the same splits (the current small CNN is only an external sanity check)
+- A deep-learning comparison on the same 64×64 crops and R1–R4 splits, such as a small CNN or a YOLO detector trained end to end, evaluated with the existing `report()` so it is directly comparable to E1–E6
 
 ## Authors
 

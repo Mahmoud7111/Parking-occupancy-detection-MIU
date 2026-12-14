@@ -2,7 +2,7 @@
 
 Companion to [`README.md`](README.md). This file is the operational plan: who owns what, the code contracts between the halves, the task-by-task schedule, sync points, and the rules that keep two people from colliding in the same repo. Step-by-step setup docs are in [`docs/`](docs/README.md); rules for AI assistants are in [`AGENTS.md`](AGENTS.md).
 
-**Method:** classical image processing + SVM, with a deep-learning extra (small CNN or YOLO) only if the checkpoint is passed.
+**Method:** classical image processing + SVM; a deep-learning comparison (small CNN or YOLO) is future work, not part of this submission.
 **Dataset:** PKLot via Hugging Face / FiftyOne — a balanced subset (500 images per lot) by default, see README step 6.
 **Dates:** 3 Dec → 18 Dec (submit on the 18th; 19 Dec is a buffer).
 **Status:** tracked in the `Status` column of the two task tables. A task becomes `done` only when the "Done when" column is verifiably true, and the status is updated in the same change that finishes it.
@@ -24,7 +24,7 @@ DEV A: evaluation code + demo overlay  <-------------- predictions from DEV B's 
 | Owns | Environment, repo, dataset loading, sampling, CLAHE, spot cropping, the crop table, split definitions (R1–R5), evaluation code, the full-image demo | Edge-based segmentation, all features, threshold baseline, SVM tuning, Random Forest, ablations (E1–E6), error analysis |
 | Source files | `config.py`, `data.py`, `preprocess.py`, `crops.py`, `evaluate.py`, `demo.py` | `features.py`, `models.py` |
 | Notebooks | 01, 02, 06 | 03, 04, 05 |
-| Extension | CNN on crops (notebook 07), after the checkpoint | Supports with feature/error discussion |
+| Future work | A CNN/YOLO comparison on the same crops and splits (deferred; see README Future work) | Supports with feature/error discussion |
 | Report sections | Dataset, acquisition, enhancement, ROI extraction, evaluation protocol, demo | Segmentation, morphology, features, classification, results, error analysis |
 
 **One owner per file and per notebook.** The other dev reads and reviews it but doesn't edit it without asking. This is what prevents Git merge conflicts, especially in notebooks.
@@ -107,7 +107,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | A7 | `get_split` for R1–R5 (cross-lot and by-day) | 7–8 Dec | A5 | No image appears in both train and test of any run; a unit check proves it | done |
 | A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | done |
 | A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | done |
-| A10 | **Checkpoint review (13 Dec)**, then optional CNN external test on the same crops and splits | 13–15 Dec | checkpoint passed | R1–R4 metrics saved to `results/tables/cnn_cross_lot.csv`; presented as an external test, not an E1–E6 row | done |
+| A10 | **Checkpoint review (13 Dec)**; the CNN/YOLO comparison is deferred to future work and no extension code is written | 13 Dec | checkpoint passed | Checkpoint passed; the comparison is documented under Future work in README | future work |
 | A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | not started |
 
 **Notes**
@@ -193,7 +193,7 @@ Slides: each dev presents the sections they wrote and prepares one question abou
 - **5 Dec:** sample crops handed to Dev B (A4).
 - **7 Dec:** full crop table handed to Dev B (A6).
 - **11 Dec:** first working model handed to Dev A for the demo (B9).
-- **13 Dec checkpoint (both):** are the A results and the demo working? If yes, start the CNN extension; if no, skip it and polish A.
+- **13 Dec checkpoint (both):** are the A results and the demo working? If yes, move to report polish; the CNN/YOLO comparison is future work.
 - **15 Dec:** code freeze. After this, only bug fixes and report work.
 - **18 Dec:** submit. 19 Dec is a buffer, not a work day.
 
@@ -219,10 +219,10 @@ Slides: each dev presents the sections they wrote and prepares one question abou
 | Polygons or corner order are wrong, so every crop is bad | Dev A verifies visually on 20 crops before the hand-off. This is the most important check |
 | Data leakage in the split | Dev A defines splits by lot and by day only; Dev B never makes its own random split |
 | SVM is too slow | Train on a 15–20k balanced subsample, or use `LinearSVC` |
-| One dev falls behind | The other takes over the lowest-priority tasks (E6, HOG, the CNN extension) |
+| One dev falls behind | The other takes over the lowest-priority tasks (E6, HOG) |
 | Integration fails on the last days | Keep the four contracts in section 2 and integrate early, on 11 Dec |
 
-**If time runs short, cut in this order:** CNN or YOLO extension → Random Forest (E6) → HOG → Otsu comparison. Never cut the cross-lot evaluation, the baseline, or the demo.
+**If time runs short, cut in this order:** Random Forest (E6) → HOG → Otsu comparison. Never cut the cross-lot evaluation, the baseline, or the demo.
 
 ---
 
@@ -235,4 +235,3 @@ Slides: each dev presents the sections they wrote and prepares one question abou
 - [ ] Demo: at least 2 images with colored spots and a free-spot count, plus one failure case
 - [ ] README with setup steps and the run order
 - [ ] Report and slides finished and reviewed by both devs
-- [ ] (Extra) CNN or YOLO comparison on the same splits

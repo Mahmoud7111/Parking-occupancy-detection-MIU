@@ -9,7 +9,6 @@ Parking-occupancy-detection/
 ├── WORK_SPLIT.md             who owns what, contracts, schedule
 ├── requirements.txt
 ├── requirements-dev.txt      pytest, ruff, nbformat — not the ML stack
-├── requirements-cnn.txt      optional PyTorch for the E7 CNN extension
 ├── pyproject.toml            ruff and pytest configuration
 ├── .github/workflows/ci.yml  CI: lint, tests, dependency resolution
 ├── .gitignore
@@ -26,7 +25,7 @@ Parking-occupancy-detection/
 │   ├── crops.csv             the crop table: path, lot, date, weather, label
 │   ├── pklot_subset.json     which 1,500 images the subset fetch chose
 │   └── huggingface/          the PKLot mirror (labels + images)
-├── notebooks/                01…07, exploration and results
+├── notebooks/                01…06, exploration and results
 ├── src/                      reusable code
 │   ├── config.py             paths, SEED, CROP_SIZE
 │   ├── data.py               download, subset selection, FiftyOne dataset
@@ -34,7 +33,6 @@ Parking-occupancy-detection/
 │   ├── crops.py              order_points, crop_spot, build_crops (crop table)
 │   ├── features.py           edge density, LBP, HSV, HOG, blob ratio
 │   ├── models.py             threshold baseline, SVM, Random Forest
-│   ├── cnn.py                optional E7 CNN (lazy PyTorch import)
 │   ├── evaluate.py           metrics, confusion matrix, count error
 │   └── demo.py               draw predictions on a full image
 ├── scripts/

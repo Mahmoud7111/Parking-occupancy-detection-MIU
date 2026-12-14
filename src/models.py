@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from . import config
+
 
 def _validate_class_labels(y: Any, name: str) -> None:
     """Validate that labels use the project's 0/1 convention."""
@@ -109,6 +111,7 @@ def train_svm(
     X_train: Any,
     y_train: Any,
     groups: Any,
+    n_jobs: int | None = None,
 ) -> Any:
     """Tune an RBF SVM with scaling and date groups, then return the fitted search."""
     import numpy as np
@@ -176,6 +179,20 @@ def train_svm(
         cv=GroupKFold(n_splits=5),
         refit=True,
         error_score="raise",
+        n_jobs=n_jobs,
     )
     search.fit(X, y, groups=group_array)
     return search
+
+
+def save_model(model: Any, path: str | Path | None = None) -> Path:
+    """Save a fitted model where ``demo.load_model`` expects it by default."""
+    import joblib
+
+    if not callable(getattr(model, "predict", None)):
+        raise TypeError("model must provide a callable predict()")
+
+    target = Path(path) if path is not None else config.MODEL_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, target)
+    return target

@@ -7,6 +7,8 @@ from typing import Any
 
 from . import config
 
+FEATURE_COUNT = 341
+
 
 def features(crop_bgr: Any) -> Any:
     """Return a 341-value float feature vector for one 64x64 BGR crop."""
@@ -82,7 +84,7 @@ def features(crop_bgr: Any) -> Any:
             np.array([blob_ratio], dtype=np.float32),
         ]
     )
-    if vector.shape != (341,) or not np.all(np.isfinite(vector)):
+    if vector.shape != (FEATURE_COUNT,) or not np.all(np.isfinite(vector)):
         raise RuntimeError(
             f"feature extraction produced shape {vector.shape} with invalid values"
         )
@@ -102,11 +104,58 @@ def _resolve_crop_path(crop_path: str, csv_path: Path) -> Path:
     return (csv_path.parent / path).resolve()
 
 
+def _csv_signature(csv_path: Path, with_clahe: bool) -> dict[str, Any]:
+    """Return the identity that decides whether a cached matrix is current."""
+    stat = csv_path.stat()
+    return {
+        "csv_path": str(csv_path.resolve()),
+        "csv_size": int(stat.st_size),
+        "csv_mtime_ns": int(stat.st_mtime_ns),
+        "with_clahe": bool(with_clahe),
+    }
+
+
+def _load_cache(cache_path: Path, signature: dict[str, Any]) -> tuple[Any, Any] | None:
+    """Load a cached feature matrix for an unchanged crop table, else None."""
+    import numpy as np
+
+    if not cache_path.is_file():
+        return None
+    try:
+        with np.load(cache_path) as cached:
+            for key, value in signature.items():
+                if str(cached[key]) != str(value):
+                    return None
+            X = cached["X"].astype(np.float32, copy=False)
+            y = cached["y"].astype(np.int8, copy=False)
+    except (KeyError, OSError, ValueError):
+        return None
+    if X.ndim != 2 or X.shape[1] != FEATURE_COUNT or X.shape[0] != y.shape[0]:
+        return None
+    return X, y
+
+
+def _save_cache(
+    cache_path: Path, X: Any, y: Any, signature: dict[str, Any]
+) -> None:
+    """Write the feature matrix and the crop-table signature for reuse."""
+    import numpy as np
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(cache_path, X=X, y=y, **signature)
+
+
 def feature_matrix(
     crops_csv: str | Path,
     with_clahe: bool = True,
+    *,
+    cache: str | Path | None = None,
 ) -> tuple[Any, Any]:
-    """Build float32 features and int8 labels from a crop-table CSV."""
+    """Build float32 features and int8 labels from a crop-table CSV.
+
+    Pass ``cache`` to reuse the matrix saved for the same CSV; it is rebuilt
+    when the crop table's path, size or modification time changes.
+    """
     import cv2
     import numpy as np
     import pandas as pd
@@ -117,6 +166,12 @@ def feature_matrix(
 
     if not csv_path.exists():
         raise FileNotFoundError(f"crop table not found: {csv_path}")
+
+    signature = _csv_signature(csv_path, with_clahe)
+    if cache is not None:
+        cached = _load_cache(Path(cache), signature)
+        if cached is not None:
+            return cached
 
     df = pd.read_csv(csv_path)
     required = {"crop_path", "label"}
@@ -150,6 +205,11 @@ def feature_matrix(
         raise RuntimeError(
             f"feature/label row mismatch: {X.shape[0]} features, {y.shape[0]} labels"
         )
+    if X.shape[1] != FEATURE_COUNT:
+        raise RuntimeError(f"unexpected feature count: {X.shape[1]}")
     if not np.all(np.isfinite(X)):
         raise RuntimeError("feature matrix contains NaN or infinite values")
+
+    if cache is not None:
+        _save_cache(Path(cache), X, y, signature)
     return X, y

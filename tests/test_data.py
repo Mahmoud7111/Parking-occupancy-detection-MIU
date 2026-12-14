@@ -9,6 +9,9 @@ from collections import Counter
 from datetime import date, timedelta
 from types import SimpleNamespace
 
+import pandas as pd
+import pytest
+
 from src import data
 
 LOTS = ("pucpr", "ufpr04", "ufpr05")
@@ -231,3 +234,136 @@ def test_polygon_pixels_returns_none_for_an_empty_ring():
     assert data.polygon_pixels(SimpleNamespace(points=[]), 10, 10) is None
     assert data.polygon_pixels(SimpleNamespace(points=[[]]), 10, 10) is None
     assert data.polygon_pixels(SimpleNamespace(), 10, 10) is None
+
+
+def make_crops(lots=LOTS, days=6, images_per_day=2, spots=3) -> pd.DataFrame:
+    """Synthetic crop table: one row per spot, `images_per_day` frames a day."""
+    rows = []
+    for lot in lots:
+        for d in range(days):
+            for image in range(images_per_day):
+                image_id = f"{lot}_{d}_{image}"
+                for spot in range(spots):
+                    rows.append(
+                        {
+                            "crop_path": f"data/crops/{image_id}_s{spot + 1}.png",
+                            "lot": lot,
+                            "date": day(d),
+                            "weather": "sunny",
+                            "label": (d + spot) % 2,
+                            "image_id": image_id,
+                            "spot_id": spot + 1,
+                        }
+                    )
+    return pd.DataFrame(rows)
+
+
+def image_keys(frame) -> set:
+    """(lot, image_id) pairs, the unit that must never cross the split."""
+    return set(zip(frame["lot"], frame["image_id"]))
+
+
+def test_get_split_selects_by_lot_and_keeps_every_row():
+    df = make_crops()
+
+    train, test = data.get_split(df, "pucpr", "ufpr04")
+
+    assert set(train["lot"]) == {"pucpr"}
+    assert set(test["lot"]) == {"ufpr04"}
+    assert len(train) + len(test) == len(df[df["lot"].isin(["pucpr", "ufpr04"])])
+
+
+def test_get_split_never_shares_an_image_between_sides():
+    df = make_crops()
+
+    for name in data.RUNS:
+        train, test = data.get_run(df, name)
+        assert image_keys(train).isdisjoint(image_keys(test)), name
+
+
+def test_runs_match_the_readme_presets():
+    assert data.RUNS["R1"] == {"train_lots": ["pucpr"], "test_lots": ["ufpr04"]}
+    assert data.RUNS["R2"] == {"train_lots": ["pucpr"], "test_lots": ["ufpr05"]}
+    assert data.RUNS["R3"] == {"train_lots": ["ufpr04"], "test_lots": ["pucpr"]}
+    assert data.RUNS["R4"] == {"train_lots": ["ufpr05"], "test_lots": ["pucpr"]}
+    assert data.RUNS["R5"] == {"lot": "pucpr", "train_fraction": 0.7}
+
+
+def test_get_split_r5_splits_by_whole_days_in_date_order():
+    df = make_crops(days=10)
+
+    train, test = data.get_split(df, lot="pucpr", train_fraction=0.7)
+
+    assert train["date"].nunique() == 7
+    assert test["date"].nunique() == 3
+    assert train["date"].max() < test["date"].min()
+    whole = df.loc[df["lot"] == "pucpr", "date"]
+    assert set(train["date"]) | set(test["date"]) == set(whole)
+
+
+def test_get_split_r5_keeps_the_lot_and_is_deterministic():
+    df = make_crops()
+
+    first = data.get_split(df, lot="pucpr")
+    second = data.get_split(df, lot="pucpr")
+
+    assert set(first[0]["lot"]) == {"pucpr"}
+    assert set(first[1]["lot"]) == {"pucpr"}
+    assert len(first[0]) + len(first[1]) == len(df[df["lot"] == "pucpr"])
+    assert first[0].equals(second[0])
+    assert first[1].equals(second[1])
+
+
+def test_get_run_r5_matches_the_explicit_call():
+    df = make_crops()
+
+    preset = data.get_run(df, "R5")
+    explicit = data.get_split(df, lot="pucpr", train_fraction=0.7)
+
+    assert preset[0].equals(explicit[0])
+    assert preset[1].equals(explicit[1])
+
+
+def test_get_split_rejects_overlapping_or_unknown_lots():
+    df = make_crops()
+
+    with pytest.raises(ValueError, match="overlap"):
+        data.get_split(df, ["pucpr"], ["pucpr"])
+    with pytest.raises(ValueError, match="unknown lot"):
+        data.get_split(df, ["pucpr"], ["ufpr99"])
+
+
+def test_get_split_rejects_missing_columns():
+    df = make_crops().drop(columns=["image_id"])
+
+    with pytest.raises(ValueError, match="image_id"):
+        data.get_split(df, ["pucpr"], ["ufpr04"])
+
+
+def test_get_split_requires_exactly_one_mode():
+    df = make_crops()
+
+    with pytest.raises(ValueError, match="either"):
+        data.get_split(df)
+    with pytest.raises(ValueError, match="either"):
+        data.get_split(df, ["pucpr"], ["ufpr04"], lot="pucpr")
+
+
+def test_get_split_rejects_a_bad_train_fraction():
+    df = make_crops()
+
+    for fraction in (0, 1, 1.5, -0.1):
+        with pytest.raises(ValueError, match="train_fraction"):
+            data.get_split(df, lot="pucpr", train_fraction=fraction)
+
+
+def test_get_split_needs_two_dates_for_a_by_day_split():
+    df = make_crops(days=1)
+
+    with pytest.raises(ValueError, match="two dates"):
+        data.get_split(df, lot="pucpr")
+
+
+def test_get_run_rejects_an_unknown_name():
+    with pytest.raises(KeyError, match="R6"):
+        data.get_run(make_crops(), "R6")

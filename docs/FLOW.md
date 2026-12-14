@@ -58,11 +58,11 @@ Everything below is the path a single image takes.
 | 2 | Enhance | `src/preprocess.py` | 02 | in-memory image | done |
 | 3 | Crop spots | `src/crops.py` | 02 | `data/crops/*.png` | done (A3 order + warp) |
 | 4 | Crop table | `src/crops.py` `build_crops()` | 02 | `data/crops.csv`, `data/crops_no_clahe.csv` | done (A5: 75,534 crops per set) |
-| 5 | Split definition | `src/data.py` `get_split()` | 04 | train/test frames per run | stub |
-| 6 | Features | `src/features.py` | 03 | `X` matrix | stub |
-| 7 | Baseline + models | `src/models.py` | 03, 04 | fitted model | stub |
-| 8 | Metrics | `src/evaluate.py` | 04, 05 | tables, confusion matrix | stub |
-| 9 | Demo overlay | `src/demo.py` | 06 | annotated image | stub |
+| 5 | Split definition | `src/data.py` `get_split()` | 04 | train/test frames per run | done (A7: by lot and by day) |
+| 6 | Features | `src/features.py` | 03 | `X` matrix, `data/features.npz` | done (B1–B3: 341 values, cached matrix) |
+| 7 | Baseline + models | `src/models.py` | 03, 04 | fitted model, `results/models/svm.joblib` | done (B4–B6, B9) |
+| 8 | Metrics | `src/evaluate.py` | 04, 05 | tables, confusion matrix | done (A8: metrics, breakdown, count error) |
+| 9 | Demo overlay | `src/demo.py` | 06 | annotated image | done (A9/B9: overlay + free-space count) |
 | 10 | Optional CNN | `src/models.py` | 07 | comparison row | not started |
 
 Stubs are real files with final function names and `raise NotImplementedError`, so the interfaces are settled before the implementations are.
@@ -100,7 +100,7 @@ The frozen hand-off record — exact counts, SHA-256 fingerprints, a pandas-only
 
 **Feature matrix** — `X: (n_crops, n_features) float32`, one row per `crops.csv` row, same order. `y: (n_crops,) int8` with `1 = occupied`.
 
-**Splits** — `get_split(df, train_lots, test_lots)` returns `(train_df, test_df)`, never a row-level random split. R1–R5 are just presets of that call (lots, or early days vs later days); see [`WORK_SPLIT.md`](../WORK_SPLIT.md).
+**Splits** — `get_split(df, train_lots, test_lots)` returns `(train_df, test_df)` for R1–R4; `get_split(df, lot="pucpr", train_fraction=0.7)` sorts that lot's dates and trains on the first 70% of *whole days* for R5. Never a row-level random split. `data.RUNS` holds the five presets and `get_run(df, "R3")` dispatches to them. Both forms raise if an image would appear on both sides, and the split sizes are recorded in `results/tables/split_summary.csv`.
 
 **Model artefacts** — `results/models/<experiment>_<run>_<model>.pkl`, e.g. `E4_R1_svm.pkl`, so a row of the results table traces back to a file.
 

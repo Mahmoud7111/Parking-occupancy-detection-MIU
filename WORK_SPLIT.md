@@ -57,14 +57,30 @@ Expected length: 340 values, or 341 with the blob area ratio.
 **3. The split function** — Dev A writes it, Dev B uses it:
 
 ```python
-def get_split(df, train_lots, test_lots) -> (train_df, test_df)
+def get_split(df, train_lots, test_lots) -> (train_df, test_df)       # R1-R4, by lot
+def get_split(df, *, lot, train_fraction=0.7) -> (train_df, test_df)  # R5, by day
 ```
+
+Presets: `data.RUNS` maps `R1`–`R5` to those arguments, and `data.get_run(df, name)` returns the pair. No image may appear on both sides; the function checks this and raises.
 
 **4. The evaluation function** — Dev A writes it, Dev B uses it:
 
 ```python
-def report(y_true, y_pred, name) -> dict   # accuracy, precision, recall, F1, plus saves the confusion matrix figure
+def report(y_true, y_pred, name, *, df=None) -> dict
+# core metrics + confusion figure; df adds by-lot/by-weather scores and the
+# per-image free-spot count error. name becomes a filename, so pass it
+# through evaluate.slug("R1 RBF SVC (tuned)") first.
 ```
+
+**5. The model file** — Dev B writes it, Dev A's demo reads it:
+
+```python
+from src.models import save_model      # defaults to results/models/svm.joblib
+from src.demo import load_model        # same default; raises if missing
+```
+
+The saved artifact must provide `predict(X)` for an `(n, 341)` float matrix.
+The demo checks `n_features_in_` and `classes_` before using it.
 
 ---
 
@@ -88,9 +104,9 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | A4 | **Hand-off 1:** small sample table (~300 crops, one lot) to Dev B | **5 Dec** | A3 | Dev B has `crops.csv` + `crops/` for the sample | done |
 | A5 | Full sampling (~400–500 images per lot, spread over days and weather), CLAHE, save all crops, build `crops.csv`, class balance and weather tables | 5–7 Dec | A3 | All 3 lots present; no `unknown`; balance tables saved in `results/tables/` | done |
 | A6 | **Hand-off 2:** full `crops.csv` and crops folder to Dev B | **7 Dec** | A5 | Dev B confirms row count and lot distribution | done |
-| A7 | `get_split` for R1–R5 (cross-lot and by-day) | 7–8 Dec | A5 | No image appears in both train and test of any run; a unit check proves it | not started |
-| A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | not started |
-| A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | not started |
+| A7 | `get_split` for R1–R5 (cross-lot and by-day) | 7–8 Dec | A5 | No image appears in both train and test of any run; a unit check proves it | done |
+| A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | done |
+| A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | done |
 | A10 | **Checkpoint review (13 Dec)**, then CNN extension on the same crops, splits and `report` function | 13–15 Dec | checkpoint passed | CNN results appear in the same experiment table | not started |
 | A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | not started |
 
@@ -106,15 +122,15 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | ID | Task | Dates | Depends on | Done when | Status |
 |---|---|---|---|---|---|
 | B0 | Study the topics in section 6 while waiting for crops | 3–5 Dec | none | Can explain Canny, morphology, LBP, HOG, and the SVM kernel parameters | not started |
-| B1 | Features on sample crops: edge density (Canny + closing), intensity stats, LBP, HSV | 5–6 Dec | A4 | `features()` runs on the sample; vector length is constant | not started |
-| B2 | Edge-based segmentation: connected components, blob area ratio | 6–7 Dec | A4 | `blob_ratio` separates obvious empty/occupied cases visually | not started |
-| B3 | HOG, the full `features()` function, batch function that builds the feature matrix | 7–8 Dec | A6 | Feature matrix shape is `(n_crops, 340/341)`; one row per crop, no NaNs | not started |
-| B4 | Threshold baseline (E1): pick threshold on train, test on R1 | 8–9 Dec | B3, A7 | E1 F1 recorded; threshold never tuned on test | not started |
-| B5 | LBP-only, HOG-only, all-features SVM (E2–E4), scaling and class weights | 9–10 Dec | B3, A7 | E2–E4 rows filled for at least R1 | not started |
-| B6 | Grouped tuning (GroupKFold by date), cross-lot runs R1–R4 | 10–12 Dec | B5, A8 | Best `C`/`gamma` recorded; E4 results for R1–R4 complete | not started |
+| B1 | Features on sample crops: edge density (Canny + closing), intensity stats, LBP, HSV | 5–6 Dec | A4 | `features()` runs on the sample; vector length is constant | done |
+| B2 | Edge-based segmentation: connected components, blob area ratio | 6–7 Dec | A4 | `blob_ratio` separates obvious empty/occupied cases visually | done |
+| B3 | HOG, the full `features()` function, batch function that builds the feature matrix | 7–8 Dec | A6 | Feature matrix shape is `(n_crops, 340/341)`; one row per crop, no NaNs | done |
+| B4 | Threshold baseline (E1): pick threshold on train, test on R1 | 8–9 Dec | B3, A7 | E1 F1 recorded; threshold never tuned on test | done |
+| B5 | LBP-only, HOG-only, all-features SVM (E2–E4), scaling and class weights | 9–10 Dec | B3, A7 | E2–E4 rows filled for at least R1 | done |
+| B6 | Grouped tuning (GroupKFold by date), cross-lot runs R1–R4 | 10–12 Dec | B5, A8 | Best `C`/`gamma` recorded; E4 results for R1–R4 complete | done |
 | B7 | CLAHE ablation (E5) and Random Forest with feature importance (E6) | 11–12 Dec | B6 | E5 uses A's non-CLAHE crops; E6 row plus an importance plot | not started |
-| B8 | Error analysis: 10–15 wrong crops, group by cause, per-weather results | 12–14 Dec | B6 | Failure grid saved; causes grouped into the four categories | not started |
-| B9 | Save the final model for the demo (`joblib`) | **11 Dec** | B6 | Dev A can load the model and run the demo | not started |
+| B8 | Error analysis: 10–15 wrong crops, group by cause, per-weather results | 12–14 Dec | B6 | Failure grid saved; causes grouped into the four categories | done |
+| B9 | Save the final model for the demo (`joblib`) | **11 Dec** | B6 | Dev A can load the model and run the demo | done |
 | B10 | Report sections for the B half | 12–16 Dec | | Sections reviewed by Dev A | not started |
 
 **Notes**

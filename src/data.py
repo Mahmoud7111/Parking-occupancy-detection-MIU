@@ -14,8 +14,10 @@ from __future__ import annotations
 import json
 import os
 from collections import defaultdict
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from typing import Any
 
 from . import config
 
@@ -369,15 +371,117 @@ def spot_polygons(sample, width: int, height: int) -> list[tuple[list[tuple[int,
 
 # --- splits -----------------------------------------------------------------
 
+# R1-R4 cross lots; R5 is early vs later days of one lot. Keep the exact
+# numbers here so a run name in the results table always means the same split.
+RUNS: dict[str, dict[str, Any]] = {
+    "R1": {"train_lots": ["pucpr"], "test_lots": ["ufpr04"]},
+    "R2": {"train_lots": ["pucpr"], "test_lots": ["ufpr05"]},
+    "R3": {"train_lots": ["ufpr04"], "test_lots": ["pucpr"]},
+    "R4": {"train_lots": ["ufpr05"], "test_lots": ["pucpr"]},
+    "R5": {"lot": "pucpr", "train_fraction": 0.7},
+}
 
-def get_split(df, train_lots, test_lots):
-    """Return ``(train_df, test_df)`` from the crop table, selected by lot.
+SPLIT_COLUMNS = ("lot", "date", "image_id")
 
-    R1-R5 in the README are presets of this call. Splitting by lot or by day is
-    the whole point: consecutive frames are near-duplicates, so a random row
-    split leaks and reports fake accuracy.
 
-    TODO: also handle R5 (early days vs later days of one lot), and assert that
-    no ``image_id`` appears on both sides.
+def _as_lots(lots: Sequence[str] | str | None) -> list[str]:
+    """Normalise a lot name or sequence of names into a list."""
+    if lots is None:
+        return []
+    if isinstance(lots, str):
+        return [lots]
+    return list(lots)
+
+
+def _require_columns(df: Any) -> None:
+    """Fail loudly if the crop table cannot be split."""
+    missing = [column for column in SPLIT_COLUMNS if column not in df.columns]
+    if missing:
+        raise ValueError(f"crop table is missing column(s): {', '.join(missing)}")
+
+
+def _require_both_sides(train: Any, test: Any) -> None:
+    """Reject a split that leaves train or test empty."""
+    for name, part in (("train", train), ("test", test)):
+        if part.empty:
+            raise ValueError(f"{name} side is empty; check the lots/dates you asked for")
+
+
+def _require_disjoint(train: Any, test: Any) -> None:
+    """Raise if any source image appears on both sides."""
+    train_keys = set(zip(train["lot"], train["image_id"]))
+    test_keys = set(zip(test["lot"], test["image_id"]))
+    shared = train_keys & test_keys
+    if shared:
+        example = ", ".join(f"{lot}/{image}" for lot, image in sorted(shared)[:3])
+        raise ValueError(f"leak: {len(shared)} image(s) in both train and test, e.g. {example}")
+
+
+def get_split(
+    df: Any,
+    train_lots: Sequence[str] | str | None = None,
+    test_lots: Sequence[str] | str | None = None,
+    *,
+    lot: str | None = None,
+    train_fraction: float = 0.7,
+) -> tuple[Any, Any]:
+    """Return ``(train_df, test_df)`` split by lot, or by day within one lot.
+
+    ``get_split(df, train_lots, test_lots)`` is the R1-R4 contract. Pass ``lot``
+    and ``train_fraction`` for R5: the lot's dates are sorted, and the first
+    ``train_fraction`` of the *whole days* goes to train. Whole days stay
+    together, and no source image may appear on both sides, because
+    consecutive frames are near-duplicates and a leak reports fake accuracy.
     """
-    raise NotImplementedError
+    _require_columns(df)
+    if df.empty:
+        raise ValueError("crop table is empty")
+
+    by_lot = train_lots is not None or test_lots is not None
+    by_day = lot is not None
+    if by_lot == by_day:
+        raise ValueError("pass either train_lots/test_lots or lot=..., not both")
+
+    if by_lot:
+        train_lots, test_lots = _as_lots(train_lots), _as_lots(test_lots)
+        if not train_lots or not test_lots:
+            raise ValueError("give both train_lots and test_lots")
+        overlap = set(train_lots) & set(test_lots)
+        if overlap:
+            raise ValueError(f"train and test lots overlap: {', '.join(sorted(overlap))}")
+        known = set(df["lot"])
+        unknown = (set(train_lots) | set(test_lots)) - known
+        if unknown:
+            available = ", ".join(sorted(known))
+            missing = ", ".join(sorted(unknown))
+            raise ValueError(f"unknown lot(s): {missing}; available: {available}")
+        train = df[df["lot"].isin(train_lots)].copy()
+        test = df[df["lot"].isin(test_lots)].copy()
+    else:
+        if not isinstance(lot, str):
+            raise ValueError("lot must be a single lot name")
+        if not 0 < train_fraction < 1:
+            raise ValueError("train_fraction must be between 0 and 1")
+        part = df[df["lot"] == lot]
+        if part.empty:
+            available = ", ".join(sorted(set(df["lot"])))
+            raise ValueError(f"unknown lot: {lot}; available: {available}")
+        dates = sorted(part["date"].unique())
+        if len(dates) < 2:
+            raise ValueError(f"{lot} needs at least two dates for a by-day split")
+        cut = min(max(1, round(len(dates) * train_fraction)), len(dates) - 1)
+        cutoff = dates[cut]
+        train = part[part["date"] < cutoff].copy()
+        test = part[part["date"] >= cutoff].copy()
+
+    _require_both_sides(train, test)
+    _require_disjoint(train, test)
+    return train, test
+
+
+def get_run(df: Any, name: str = "R1") -> tuple[Any, Any]:
+    """Return the train/test pair for ``name``, one of R1-R5."""
+    key = name.upper()
+    if key not in RUNS:
+        raise KeyError(f"unknown run {name!r}; choose from {', '.join(RUNS)}")
+    return get_split(df, **RUNS[key])

@@ -65,9 +65,9 @@ Splits are made **by lot or by day, never randomly by image**. Consecutive frame
 | R2 | PUCPR | UFPR05 |
 | R3 | UFPR04 | PUCPR |
 | R4 | UFPR05 | PUCPR |
-| R5 (in-lot) | Early days of one lot | Later days of the same lot |
+| R5 (in-lot) | Early days of `pucpr` (first 70% of dates) | Later days of `pucpr` |
 
-R1–R4 are cross-lot tests and give the most honest numbers. R5 is easier, so expect higher accuracy — report both and explain the gap.
+R1–R4 are cross-lot tests and give the most honest numbers. R5 is easier, so expect higher accuracy — report both and explain the gap. R5 keeps whole days together and never splits a day across the boundary. The presets live in `data.RUNS`; `data.get_run(df, "R3")` calls the matching split. R5's later test days are also emptier than its training days (84.6% vs 72.8% empty), so compare its accuracy with the majority-class baseline rather than reading it alone.
 
 **Metrics:** accuracy, precision, recall, F1, confusion matrix, per-lot and per-weather breakdowns, and the average absolute error of the free-spot count per image.
 
@@ -93,14 +93,14 @@ Run each on R1–R4 and report one table: rows are experiments, columns are runs
 
 ## Results
 
-Cells are F1 scores. To be filled in when the experiments finish.
+Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 are measured; E5 (no CLAHE) and E6 (Random Forest) are not. E2/E3 were run on R1 only. R5 was not run. Every value below comes from a CSV in `results/tables/` (`metrics_*`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `error_analysis_metrics.csv`).
 
 | ID | R1 | R2 | R3 | R4 | R5 |
 |---|---|---|---|---|---|
-| E1 | | | | | |
-| E2 | | | | | |
-| E3 | | | | | |
-| E4 | | | | | |
+| E1 | 0.6633 | 0.5878 | 0.4516 | 0.5335 | |
+| E2 | 0.7210 | | | | |
+| E3 | 0.7881 | | | | |
+| E4 | 0.8529 | 0.7568 | 0.5832 | 0.9398 | |
 | E5 | | | | | |
 | E6 | | | | | |
 
@@ -530,7 +530,7 @@ Optional extras, cheap and good for discussion: logistic regression and Random F
 
 ### 6. Evaluation and demo
 
-Per spot: accuracy, precision, recall, F1, confusion matrix, broken down per lot and per weather. Per image: compare predicted free-spot count with the true count, report the average absolute error.
+Per spot: accuracy, precision, recall, F1, confusion matrix, broken down per lot and per weather. Per image: compare predicted free-spot count with the true count, report the average absolute error. `report()` saves the confusion figure and both tables under `results/figures/` and `results/tables/`.
 
 Demo (`06_demo_overlay`): for a test image, enhance, loop its spots, crop, compute features, predict, draw green (empty) or red (occupied) polygons, write "Free: X / Total" in a corner. Include 2–3 examples in the report plus one failure case.
 
@@ -617,7 +617,7 @@ Agree on these on day 1 and don't change them without telling each other — ful
 1. **The crop table** `data/crops.csv`: `crop_path | lot | date | weather | label | image_id | spot_id`, where `label` 1 = occupied, 0 = not occupied, `unknown` already removed, crops are 64x64 BGR PNG enhanced with CLAHE. The E5 copy (`data/crops_no_clahe.csv` + `data/crops_no_clahe/`) has the same rows and order, only `crop_path` differs.
 2. **`features(crop_bgr) -> np.ndarray`** — 1D vector, same length for every crop (Dev B writes, Dev A uses).
 3. **`get_split(df, train_lots, test_lots) -> (train_df, test_df)`** (Dev A writes, Dev B uses).
-4. **`report(y_true, y_pred, name) -> dict`** — accuracy, precision, recall, F1, saves the confusion matrix figure (Dev A writes, Dev B uses).
+4. **`report(y_true, y_pred, name, *, df=None) -> dict`** — accuracy, precision, recall, F1 and the confusion matrix figure; pass the aligned test frame as `df` to add per-lot/per-weather scores and the free-spot count error (Dev A writes, Dev B uses).
 
 ### What each dev studies first
 

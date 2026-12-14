@@ -31,11 +31,12 @@ What is actually built right now, versus what is a stub waiting for you.
 | Full crop table (A5) | `notebooks/02` Part 2b, `src/data.py` `select_frames()` | done: 450 frames/lot, 75,534 CLAHE crops, plus the E5 no-CLAHE copy |
 | Balance / weather tables | `results/tables/crops_full_*.csv` | done: 3 tables from the full table |
 | Hand-off 2 (A6) | `docs/HANDOFF.md`, `results/tables/crops_handoff.csv` | done: 75,534 rows per set, 450 images/lot, hashes and confirmation recorded |
-| Split definition (R1–R5) | `src/data.py` `get_split()` | stub |
-| Features | `src/features.py` | stub |
-| Threshold baseline + SVM | `src/models.py` | stub |
-| Metrics | `src/evaluate.py` | stub |
-| Full-image demo | `src/demo.py` | stub |
+| Split definition (R1–R5) | `src/data.py` `get_split()` / `get_run()` | done: by-lot and by-day, presets in `RUNS`, image-level leak check; sizes in `results/tables/split_summary.csv` |
+| Features | `src/features.py` | done: 341 values (edge density, gray stats, 10-bin LBP, HSV stats, 324 HOG, blob area ratio) and `feature_matrix()` with a rebuild-on-change cache |
+| Threshold baseline + SVM | `src/models.py` | done: train-only edge-density threshold, grouped-CV tuned RBF SVM, `save_model()` |
+| Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
+| Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
+| Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
 | CI (lint, tests, docs, notebooks) | `.github/workflows/ci.yml` | done, see [`06-ci.md`](06-ci.md) |
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.

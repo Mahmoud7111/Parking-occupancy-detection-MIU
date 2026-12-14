@@ -1,7 +1,8 @@
-# Development tools only. Deliberately does NOT include requirements.txt:
-# the test suite runs against stdlib-only code paths, so CI stays fast and does
-# not install OpenCV, FiftyOne or a database.
+# Development tools only. Deliberately does NOT include requirements.txt: the
+# split tests need pandas DataFrames, but CI still skips OpenCV, FiftyOne,
+# scikit-learn and the database, so it stays fast.
 
+pandas>=2
 pytest>=8
 ruff>=0.5
 nbformat>=5.9

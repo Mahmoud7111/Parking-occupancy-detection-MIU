@@ -45,7 +45,7 @@ def load_model(model_path: str | Path | None = None) -> Any:
     """Load a fitted model artifact that implements ``predict``."""
     import joblib
 
-    path = Path(model_path) if model_path is not None else config.RESULTS / "models" / "svm.joblib"
+    path = Path(model_path) if model_path is not None else config.MODEL_PATH
     if not path.is_file():
         raise FileNotFoundError(f"trained model not found: {path}")
 

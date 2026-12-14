@@ -93,14 +93,14 @@ Run each on R1–R4 and report one table: rows are experiments, columns are runs
 
 ## Results
 
-Cells are F1 scores. To be filled in when the experiments finish.
+Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 are measured; E5 (no CLAHE) and E6 (Random Forest) are not. E2/E3 were run on R1 only. R5 was not run. Every value below comes from a CSV in `results/tables/` (`metrics_*`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `error_analysis_metrics.csv`).
 
 | ID | R1 | R2 | R3 | R4 | R5 |
 |---|---|---|---|---|---|
-| E1 | | | | | |
-| E2 | | | | | |
-| E3 | | | | | |
-| E4 | | | | | |
+| E1 | 0.6633 | 0.5878 | 0.4516 | 0.5335 | |
+| E2 | 0.7210 | | | | |
+| E3 | 0.7881 | | | | |
+| E4 | 0.8529 | 0.7568 | 0.5832 | 0.9398 | |
 | E5 | | | | | |
 | E6 | | | | | |
 

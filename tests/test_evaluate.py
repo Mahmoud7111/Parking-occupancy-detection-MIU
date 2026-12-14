@@ -124,3 +124,14 @@ def test_report_saves_the_confusion_matrix(tmp_path):
 def _rows(path: str) -> list[dict]:
     with open(path, encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def test_slug_turns_readable_labels_into_report_names():
+    assert evaluate.slug("E1 R1 edge-density threshold") == "E1_R1_edge-density_threshold"
+    assert evaluate.slug("R1 RBF SVC (tuned)") == "R1_RBF_SVC_tuned"
+    assert evaluate.slug("  already_safe-1.0  ") == "already_safe-1.0"
+
+    with pytest.raises(ValueError, match="letter or digit"):
+        evaluate.slug("  ()  ")
+    with pytest.raises(TypeError, match="string"):
+        evaluate.slug(None)

@@ -19,6 +19,16 @@ METRIC_FIELDS = ("group", "value", "n", "accuracy", "precision", "recall", "f1")
 COUNT_FIELDS = ("image_id", "lot", "weather", "true_free", "pred_free", "abs_error")
 
 
+def slug(text: str) -> str:
+    """Turn a readable run label into a name that ``report()`` accepts."""
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", text.strip()).strip("_.")
+    if not name:
+        raise ValueError("text must contain at least one letter or digit")
+    return name
+
+
 def report(
     y_true: Sequence[int] | np.ndarray,
     y_pred: Sequence[int] | np.ndarray,

@@ -1,0 +1,5 @@
+review_category,review_cause,unique_crops,error_rows,fn_crops,fp_crops
+object_or_vegetation_occlusion,Objects or vegetation covering the spot,9,13,1,8
+partial_or_neighbour_vehicle,Car partly inside the spot,7,9,7,0
+shadows_or_sunlight,Shadows or strong sunlight,7,9,5,2
+rain_or_wet_reflection,Rain or wet asphalt reflection,1,1,0,1

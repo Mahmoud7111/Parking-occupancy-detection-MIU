@@ -1,0 +1,33 @@
+run,model,test_lots,image_id,spot_id,crop_path,actual_label,predicted_label,error_type,decision_score
+R1,E1 edge threshold,ufpr04,2012-12-07_16_52_25.jpg,9,data/crops/ufpr04_2012-12-07_16_52_25_s9.png,1,0,FN,
+R1,E1 edge threshold,ufpr04,2012-12-07_16_57_25.jpg,9,data/crops/ufpr04_2012-12-07_16_57_25_s9.png,1,0,FN,
+R1,E1 edge threshold,ufpr04,2012-12-07_16_42_25.jpg,10,data/crops/ufpr04_2012-12-07_16_42_25_s10.png,0,1,FP,
+R1,E1 edge threshold,ufpr04,2012-12-07_16_57_25.jpg,23,data/crops/ufpr04_2012-12-07_16_57_25_s23.png,0,1,FP,
+R1,RBF SVM,ufpr04,2012-12-07_16_47_25.jpg,9,data/crops/ufpr04_2012-12-07_16_47_25_s9.png,1,0,FN,-0.3277978657613061
+R1,RBF SVM,ufpr04,2012-12-07_16_47_25.jpg,28,data/crops/ufpr04_2012-12-07_16_47_25_s28.png,1,0,FN,-0.062345555422360865
+R1,RBF SVM,ufpr04,2012-12-07_16_42_25.jpg,10,data/crops/ufpr04_2012-12-07_16_42_25_s10.png,0,1,FP,0.7578834795787288
+R1,RBF SVM,ufpr04,2012-12-07_17_12_25.jpg,19,data/crops/ufpr04_2012-12-07_17_12_25_s19.png,0,1,FP,0.047260773135597844
+R2,E1 edge threshold,ufpr05,2013-02-22_17_30_12.jpg,19,data/crops/ufpr05_2013-02-22_17_30_12_s19.png,1,0,FN,
+R2,E1 edge threshold,ufpr05,2013-02-26_13_04_33.jpg,11,data/crops/ufpr05_2013-02-26_13_04_33_s11.png,1,0,FN,
+R2,E1 edge threshold,ufpr05,2013-02-22_06_05_00.jpg,1,data/crops/ufpr05_2013-02-22_06_05_00_s1.png,0,1,FP,
+R2,E1 edge threshold,ufpr05,2013-02-22_06_05_00.jpg,2,data/crops/ufpr05_2013-02-22_06_05_00_s2.png,0,1,FP,
+R2,RBF SVM,ufpr05,2013-02-22_17_30_12.jpg,19,data/crops/ufpr05_2013-02-22_17_30_12_s19.png,1,0,FN,-0.011214895080382536
+R2,RBF SVM,ufpr05,2013-02-26_13_04_33.jpg,6,data/crops/ufpr05_2013-02-26_13_04_33_s6.png,1,0,FN,-0.3350884195055128
+R2,RBF SVM,ufpr05,2013-02-22_06_05_00.jpg,6,data/crops/ufpr05_2013-02-22_06_05_00_s6.png,0,1,FP,0.20693069010254894
+R2,RBF SVM,ufpr05,2013-02-22_06_05_00.jpg,7,data/crops/ufpr05_2013-02-22_06_05_00_s7.png,0,1,FP,0.2312421110312075
+R3,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,1,data/crops/pucpr_2012-09-11_15_16_58_s1.png,1,0,FN,
+R3,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,5,data/crops/pucpr_2012-09-11_15_16_58_s5.png,1,0,FN,
+R3,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,90,data/crops/pucpr_2012-09-11_15_16_58_s90.png,0,1,FP,
+R3,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,94,data/crops/pucpr_2012-09-11_15_16_58_s94.png,0,1,FP,
+R3,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,46,data/crops/pucpr_2012-09-11_15_16_58_s46.png,1,0,FN,-0.11616608999242212
+R3,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,89,data/crops/pucpr_2012-09-11_15_16_58_s89.png,1,0,FN,-0.2575363136001149
+R3,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,2,data/crops/pucpr_2012-09-11_15_16_58_s2.png,0,1,FP,0.22318757876162423
+R3,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,4,data/crops/pucpr_2012-09-11_15_16_58_s4.png,0,1,FP,0.48399682038649683
+R4,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,1,data/crops/pucpr_2012-09-11_15_16_58_s1.png,1,0,FN,
+R4,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,5,data/crops/pucpr_2012-09-11_15_16_58_s5.png,1,0,FN,
+R4,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,90,data/crops/pucpr_2012-09-11_15_16_58_s90.png,0,1,FP,
+R4,E1 edge threshold,pucpr,2012-09-11_15_16_58.jpg,94,data/crops/pucpr_2012-09-11_15_16_58_s94.png,0,1,FP,
+R4,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,30,data/crops/pucpr_2012-09-11_15_16_58_s30.png,1,0,FN,-0.17528061424010255
+R4,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,88,data/crops/pucpr_2012-09-11_15_16_58_s88.png,1,0,FN,-0.09264395077947618
+R4,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,2,data/crops/pucpr_2012-09-11_15_16_58_s2.png,0,1,FP,0.06878135541242769
+R4,RBF SVM,pucpr,2012-09-11_15_16_58.jpg,4,data/crops/pucpr_2012-09-11_15_16_58_s4.png,0,1,FP,0.24211976671205493

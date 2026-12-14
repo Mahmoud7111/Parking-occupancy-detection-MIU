@@ -67,6 +67,14 @@ Exact pins are not in `requirements.txt` on purpose — the lower bounds are wha
 | Kernel broken after recreating `.venv` | kernel stores an absolute path to `python.exe` | re-run the `ipykernel install` command |
 | Odd OpenCV errors | 5.1.0 is a very new major version | `pip install "opencv-python<5"` if something misbehaves |
 
-## Later, only if the CNN extension happens
+## CNN external test
 
-`pip install torch torchvision` (small CNN) or `pip install ultralytics` (YOLO). Neither is installed now — they are a large download and the plan only reaches that stage if the earlier checkpoints pass.
+PyTorch is **not** in `requirements.txt`. It is only needed for notebook 07, which is an optional external test rather than an E-row, and keeping it out means CI, the tests and the classical pipeline stay light. Install the CPU build (about 130 MB) on top of the base environment:
+
+```bash
+pip install -r requirements-cnn.txt
+```
+
+The extra index in that file serves the CPU wheels, so Linux does not download the CUDA libraries. Without PyTorch, notebook 07 prints a skip message and the external-test table stays empty; nothing else changes.
+
+`requirements-cnn.txt` has no companion dev file: the CNN tests use `pytest.importorskip("torch")`, so CI skips them instead of installing a deep-learning stack.

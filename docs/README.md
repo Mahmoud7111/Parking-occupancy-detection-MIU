@@ -37,6 +37,7 @@ What is actually built right now, versus what is a stub waiting for you.
 | Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
 | Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
 | Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
+| CNN external test (A10) | `notebooks/07`, `src/cnn.py`, `results/tables/cnn_cross_lot.csv` | done: optional small CNN on the same crops and R1–R4 splits, reported separately from E1–E6 |
 | CI (lint, tests, docs, notebooks) | `.github/workflows/ci.yml` | done, see [`06-ci.md`](06-ci.md) |
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.

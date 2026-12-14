@@ -20,11 +20,11 @@ Run from the repo root so the relative paths in `src/config.py` resolve. The not
 | `04_svm_and_cross_lot` | SVM tuning, E2–E4, cross-lot runs R1–R4, saves the demo model | `results/tables/r1_model_comparison.csv`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `results/models/svm.joblib` | notebook 02 output |
 | `05_error_analysis` | wrong predictions grouped by cause | `results/tables/error_{analysis_metrics,by_lot,by_weather,examples,review,review_summary}.csv`, `results/figures/{error_examples,error_causes}.png` | notebook 04 |
 | `06_demo_overlay` | full-frame occupancy predictions on annotated PKLot polygons | annotated images in `results/figures/` | local PKLot images/annotations and a compatible saved model |
-| `07_extension_cnn` | optional small CNN on the same crops and splits | E5/E6 if attempted | everything above |
+| `07_extension_cnn` | CNN external test on the same crops and R1–R4 splits, kept out of E1–E6 | `results/tables/cnn_cross_lot.csv`, `results/figures/cnn_{training_curves,errors_R1}.png`, `results/models/cnn_R1-4.pt` (ignored) | PyTorch (`requirements-cnn.txt`) and notebook 02 output |
 
 `feature_matrix()` accepts `cache=`; the notebooks pass `config.FEATURES_NPZ` (`data/features.npz`, not tracked). The first run extracts all 75,534 crops, later runs load the matrix, and a changed `crops.csv` invalidates it. OpenCV and scikit-image are required for this step, not for CI.
 
-Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, and saves the demo model; 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available. Notebook 07 is optional.
+Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, and saves the demo model; 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available. Notebook 07 is the optional CNN external test: it needs PyTorch from `requirements-cnn.txt` and the same crop table, and it writes its own table instead of touching the E1–E6 results.
 
 ## The notebook → `src` rule
 

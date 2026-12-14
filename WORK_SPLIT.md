@@ -107,7 +107,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | A7 | `get_split` for R1–R5 (cross-lot and by-day) | 7–8 Dec | A5 | No image appears in both train and test of any run; a unit check proves it | done |
 | A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | done |
 | A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | done |
-| A10 | **Checkpoint review (13 Dec)**, then CNN extension on the same crops, splits and `report` function | 13–15 Dec | checkpoint passed | CNN results appear in the same experiment table | not started |
+| A10 | **Checkpoint review (13 Dec)**, then optional CNN external test on the same crops and splits | 13–15 Dec | checkpoint passed | R1–R4 metrics saved to `results/tables/cnn_cross_lot.csv`; presented as an external test, not an E1–E6 row | done |
 | A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | not started |
 
 **Notes**
@@ -121,7 +121,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 
 | ID | Task | Dates | Depends on | Done when | Status |
 |---|---|---|---|---|---|
-| B0 | Study the topics in section 6 while waiting for crops | 3–5 Dec | none | Can explain Canny, morphology, LBP, HOG, and the SVM kernel parameters | not started |
+| B0 | Study the topics in section 6 while waiting for crops | 3–5 Dec | none | Can explain Canny, morphology, LBP, HOG, and the SVM kernel parameters | done |
 | B1 | Features on sample crops: edge density (Canny + closing), intensity stats, LBP, HSV | 5–6 Dec | A4 | `features()` runs on the sample; vector length is constant | done |
 | B2 | Edge-based segmentation: connected components, blob area ratio | 6–7 Dec | A4 | `blob_ratio` separates obvious empty/occupied cases visually | done |
 | B3 | HOG, the full `features()` function, batch function that builds the feature matrix | 7–8 Dec | A6 | Feature matrix shape is `(n_crops, 340/341)`; one row per crop, no NaNs | done |

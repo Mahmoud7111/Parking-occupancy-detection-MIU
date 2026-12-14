@@ -104,6 +104,10 @@ Cells are F1 scores for the occupied class. Empty cells were not run. E1–E4 ar
 | E5 | | | | | |
 | E6 | | | | | |
 
+### External test: small CNN (not part of the main pipeline)
+
+Notebook 07 trains a small CNN on the same 64x64 crops and R1–R4 splits. It is an **optional side test**, not an E-row: it needs PyTorch (`requirements-cnn.txt`), which the main pipeline and CI deliberately do not install, and its output is kept in a separate table, `results/tables/cnn_cross_lot.csv`. Read it as a check on what learned pixels can do, not as one of the hand-crafted experiments the report is built on.
+
 ## Project structure
 
 ```
@@ -113,6 +117,7 @@ Parking-occupancy-detection/
 ├── AGENTS.md               rules for AI assistants working in this repo
 ├── requirements.txt
 ├── requirements-dev.txt    pytest, ruff, nbformat — not the ML stack
+├── requirements-cnn.txt    optional PyTorch for the CNN external test
 ├── pyproject.toml          ruff and pytest configuration
 ├── .gitignore
 ├── .github/workflows/      CI: lint, tests, dependency resolution
@@ -130,7 +135,7 @@ Parking-occupancy-detection/
 │   ├── 04_svm_and_cross_lot.ipynb
 │   ├── 05_error_analysis.ipynb
 │   ├── 06_demo_overlay.ipynb
-│   └── 07_extension_cnn.ipynb   only if the checkpoint is passed
+│   └── 07_extension_cnn.ipynb   CNN external test on the same crops and splits
 ├── src/
 │   ├── __init__.py
 │   ├── config.py           constants: seed, crop size, paths
@@ -139,6 +144,7 @@ Parking-occupancy-detection/
 │   ├── crops.py            order_points, crop_spot, build_crops
 │   ├── features.py         edge density, LBP, HSV, HOG, blob ratio
 │   ├── models.py           threshold baseline, SVM training
+│   ├── cnn.py              optional CNN external test (lazy PyTorch import)
 │   ├── evaluate.py         metrics, confusion matrix, count error
 │   └── demo.py             draw results on the full image
 ├── scripts/
@@ -262,7 +268,13 @@ python -m ipykernel install --user --name ip-parking --display-name "Python 3.11
 
 The notebooks are already configured to use the `ip-parking` kernel. Re-run this after recreating `.venv`.
 
-Only if the deep-learning extra is attempted later: `pip install torch torchvision` (small CNN) or `pip install ultralytics` (YOLO). Don't install these now.
+The CNN external test (notebook 07) needs PyTorch, which is deliberately **not** in `requirements.txt`: the classical pipeline, the tests and CI do not need it. Install the CPU build, about 130 MB:
+
+```bash
+pip install -r requirements-cnn.txt
+```
+
+`requirements-cnn.txt` points pip at PyTorch's CPU wheel index, so a Linux install does not drag in ~2.5 GB of CUDA libraries. Without it, notebook 07 skips with a clear message and the external-test table stays empty.
 
 ### 5. Create the folder skeleton
 
@@ -331,7 +343,7 @@ Pick the **Python 3.11 (ip-parking)** kernel in each notebook. If it is missing,
 | `04_svm_and_cross_lot` | SVM tuning and cross-lot runs R1–R4 |
 | `05_error_analysis` | Wrong predictions grouped by cause |
 | `06_demo_overlay` | Full-image demo with colored spots and a free-spot count |
-| `07_extension_cnn` | Optional: small CNN on the same crops and splits |
+| `07_extension_cnn` | Optional CNN external test on the same crop files and R1–R4 splits, separate from E1–E6 |
 
 ## Configuration
 
@@ -668,7 +680,7 @@ Cut in this order: CNN/YOLO extension → Random Forest (E6) → HOG → Otsu co
 
 - Automatic detection of spot positions
 - Better shadow handling
-- Comparison against a deep learning baseline (small CNN or YOLO) on the same splits
+- A larger CNN or transfer learning on the same splits (the current small CNN is only an external sanity check)
 
 ## Authors
 

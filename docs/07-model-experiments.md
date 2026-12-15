@@ -74,8 +74,20 @@ E6 used the same CLAHE features and R1–R4 splits, tuning depth and leaf size o
 
 Random Forest is mixed: better than the E4 SVM on R2 and R3, worse on R1 and R4, mean F1 change **−0.0017**. The grouped-CV scores are near-perfect while cross-lot scores vary widely, which is the same in-lot vs cross-lot gap seen elsewhere and is a reason not to select on grouped-CV alone. Top mean impurity importances across the four run models are `hsv_value_std` 0.1012, `gray_std` 0.0743, `hog_139` 0.0308, `hog_229` 0.0291 and `blob_area_ratio` 0.0270; importance describes split usage, not causation. Sources: `results/tables/e6_random_forest_cross_lot.csv`, `results/tables/e6_feature_importance.csv`, `results/figures/e6_feature_importance.png`, and the `metrics_E6_*` / `count_error_E6_*` / `confusion_E6_*` files.
 
+### R5: in-lot check
+
+R5 trains on the first 70% of `pucpr` dates and tests on the remaining 30%, with whole days kept on one side. It was measured for E1, E4 and E6 in notebook 04 section 15; the thresholds and hyperparameters are tuned on the R5 training days only, so there is no test-day leakage.
+
+| Experiment | R5 accuracy | R5 F1 | R5 count MAE | R1–R4 mean F1 |
+|---|---:|---:|---:|---:|
+| E1 edge threshold | 0.7350 | 0.5316 | 25.84 | 0.5590 |
+| E4 all-feature SVM | 0.9995 | 0.9983 | 0.04 | 0.7832 |
+| E6 Random Forest | 0.9988 | 0.9962 | 0.10 | 0.7814 |
+
+E4 and E6 gain about **+0.215** F1 on the same lot, which shows the cross-lot loss is a transfer effect rather than underfitting. E1 does not improve and its accuracy is below the 84.6% always-empty baseline for the R5 test days. Source: `results/tables/r5_in_lot.csv` plus the `metrics_*R5*`, `count_error_*R5*` and `confusion_*R5*` files.
+
 ### Limitations
 
-- `data/` is not tracked by Git, so a fresh clone must recreate the A5 crop sets before E5/E6 can run. The no-CLAHE feature cache `data/features_no_clahe.npz` is local and untracked too.
+- `data/` is not tracked by Git, so a fresh clone must recreate the A5 crop sets before E5/E6/R5 can run. The no-CLAHE feature cache `data/features_no_clahe.npz` is local and untracked too.
 - The E6 grid was reduced from 16 to 4 configurations to fit the project's CPU and memory budget, so its answer to "does Random Forest beat the SVM?" holds for this search, not an exhaustive one.
-- R5 is defined but not run; E2/E3 were run on R1 only.
+- E2/E3 were run on R1 only, E5 stays on R1–R4, and R5 covers E1/E4/E6 only.

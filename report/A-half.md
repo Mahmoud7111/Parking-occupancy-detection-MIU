@@ -3,7 +3,8 @@
 **Report draft — Dev A sections**
 
 **Authors:** Omar Abass, Mahmoud Sayed  
-**Draft date:** 14 December 2026  
+**Draft date:** 15 December 2026
+
 **Scope:** sections 1–4, 8, 11 and 12. Sections 5–7 (segmentation, features, classification), 9 (results discussion), 10 (error analysis) and 13 (limitations and conclusion) belong to Dev B or to both devs and are merged separately.
 
 Every measured number below traces to `results/tables/`, a figure in `results/figures/`, or the dataset notes in `docs/`; the traceability table at the end lists the exact sources.
@@ -190,12 +191,13 @@ The occupied class is the positive class throughout. This is a deliberate choice
 
 ### 8.3 Scope of the measured results
 
-The measured experiments are **E1–E6** on R1–R4, with E2 (LBP) and E3 (HOG) run on R1 only. R5 is defined but not run, so its cells stay empty.
+The measured experiments are **E1–E6** on R1–R4, with E2 (LBP) and E3 (HOG) run on R1 only. R5 was measured for **E1, E4 and E6**; E2/E3 stay R1-only probes and E5's ablation stays on R1–R4. The remaining R5 cells are empty because those experiments were not run there, not because they were skipped silently.
 
+- **R5 (in-lot):** E4 reaches **0.9983** F1, E6 **0.9962** and E1 **0.5316**, against R1–R4 means of 0.7832, 0.7814 and 0.5590. The feature-based models gain about **+0.215** F1 simply by testing on the same lot and camera they trained on, which is the clearest evidence that the cross-lot spread is a transfer problem rather than a fitting problem. E1's R5 accuracy (0.7350) is **below** the 84.6% always-empty baseline for its test days, while its occupied F1 stays at 0.5316.
 - **E5 (CLAHE ablation):** with E4's `C`/`gamma` fixed per run, the no-CLAHE condition scored R1 **0.8671**, R2 **0.8507**, R3 **0.6395**, R4 **0.9356** against the paired CLAHE reference R1 **0.8529**, R2 **0.7568**, R3 **0.5832**, R4 **0.9398**. The CLAHE reference reproduces E4 exactly. Mean F1 change is **+0.0400**, and free-count MAE also improves on R1–R3, so CLAHE does not help here.
 - **E6 (Random Forest):** R1 **0.7855**, R2 **0.9201**, R3 **0.6090**, R4 **0.8112** versus E4's 0.8529/0.7568/0.5832/0.9398; mean F1 change **−0.0017**. Random Forest wins R2 and R3 and loses R1 and R4. Its top mean importances are `hsv_value_std` (0.1012) and `gray_std` (0.0743).
 
-Every cell traces to a saved table: E5 to `results/tables/e5_clahe_ablation.csv` and E6 to `results/tables/e6_random_forest_cross_lot.csv`. The full protocol and limitations are in [`docs/07-model-experiments.md`](../docs/07-model-experiments.md), and section 9 discusses the numbers.
+Every cell traces to a saved table: R5 to `results/tables/r5_in_lot.csv`, E5 to `results/tables/e5_clahe_ablation.csv` and E6 to `results/tables/e6_random_forest_cross_lot.csv`. The full protocol and limitations are in [`docs/07-model-experiments.md`](../docs/07-model-experiments.md), and section 9 discusses the numbers.
 
 ---
 
@@ -224,7 +226,7 @@ Three frames were processed, one per lot. The counts below are read from the ren
 | `ufpr04` | `2013-01-22_08_10_03` | 19 / 28 | [`demo_ufpr04_2013-01-22_08_10_03.png`](../results/figures/demo_ufpr04_2013-01-22_08_10_03.png) |
 | `ufpr05` | `2013-03-11_06_40_00` | 27 / 40 | [`demo_ufpr05_2013-03-11_06_40_00.png`](../results/figures/demo_ufpr05_2013-03-11_06_40_00.png) |
 
-The `ufpr04` frame is the cleanest of the three: the green outlines follow empty bays and the red ones follow parked cars, including the bus at the top. The `ufpr05` frame is a harder rainy scene, and several spots around the trees are visibly ambiguous.
+The `ufpr04` frame is the cleanest of the three: the green outlines follow empty bays and the red ones follow parked cars in the left-hand row and the right-hand cluster. The `ufpr05` frame is a harder rainy scene, and several spots around the trees are visibly ambiguous.
 
 ### 11.3 What the demo does and does not show
 
@@ -259,14 +261,15 @@ Until then, the honest statement is: **the classical pipeline is the result, and
 | Measured experiments and deliberately empty cells | README results table, [`results/tables/error_analysis_metrics.csv`](../results/tables/error_analysis_metrics.csv) |
 | E5 paired CLAHE / no-CLAHE results | [`results/tables/e5_clahe_ablation.csv`](../results/tables/e5_clahe_ablation.csv), [`results/figures/e5_clahe_ablation.png`](../results/figures/e5_clahe_ablation.png) |
 | E6 Random Forest results and feature importance | [`results/tables/e6_random_forest_cross_lot.csv`](../results/tables/e6_random_forest_cross_lot.csv), [`results/tables/e6_feature_importance.csv`](../results/tables/e6_feature_importance.csv) |
+| R5 in-lot results for E1/E4/E6 | [`results/tables/r5_in_lot.csv`](../results/tables/r5_in_lot.csv), `metrics_*R5*.csv` and `confusion_*R5*.png` |
 | R1 model used by the demo | [`notebooks/04_svm_and_cross_lot.ipynb`](../notebooks/04_svm_and_cross_lot.ipynb) (`save_model`, R1 `pucpr` split) |
 | Demo free/total counts | figure text in [`results/figures/`](../results/figures/) |
 
 ## Review checklist for Dev B
 
-- [ ] Section 1–4 numbers match `docs/` and `results/tables/`
-- [ ] Section 3's CLAHE statement matches the E5 table
-- [ ] Section 8 wording matches notebooks 04 and 05
-- [ ] Section 8.3 matches `e5_clahe_ablation.csv` and `e6_random_forest_cross_lot.csv`
-- [ ] Demo section matches the three saved overlays
+- [x] Section 1–4 numbers match `docs/` and `results/tables/`
+- [x] Section 3's CLAHE statement matches the E5 table
+- [x] Section 8 wording matches notebooks 04 and 05
+- [x] Section 8.3 matches `e5_clahe_ablation.csv`, `e6_random_forest_cross_lot.csv` and `r5_in_lot.csv`
+- [x] Demo section matches the three saved overlays
 - [ ] Merge into the main report and renumber sections

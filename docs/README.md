@@ -36,6 +36,7 @@ What is actually built right now, versus what is a stub waiting for you.
 | Features | `src/features.py` | done: 341 values (edge density, gray stats, 10-bin LBP, HSV stats, 324 HOG, blob area ratio) and `feature_matrix()` with a rebuild-on-change cache |
 | Threshold baseline + SVM | `src/models.py` | done: train-only edge-density threshold, grouped-CV tuned RBF SVM, `save_model()` |
 | E5 CLAHE ablation + E6 Random Forest (B7) | `src/models.py`, `notebooks/04_svm_and_cross_lot.ipynb` | done: E5 measured on R1–R4 (`e5_clahe_ablation.csv`, no-CLAHE beats CLAHE by +0.0400 mean F1) and E6 measured (`e6_random_forest_cross_lot.csv`, `e6_feature_importance.csv`, mean F1 −0.0017 vs E4) |
+| R5 in-lot check | `notebooks/04` section 15 | done: E1/E4/E6 on later `pucpr` days (`r5_in_lot.csv`; E4 0.9983, E6 0.9962, E1 0.5316 F1) |
 | Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
 | Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
 | Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
@@ -43,7 +44,7 @@ What is actually built right now, versus what is a stub waiting for you.
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.
 
-B7's protocol and measured results are described in [`07-model-experiments.md`](07-model-experiments.md). Both experiments ran on the real crop assets and their tables and figures are in `results/`.
+B7's protocol and measured results are described in [`07-model-experiments.md`](07-model-experiments.md). Both experiments ran on the real crop assets and their tables and figures are in `results/`. The R5 in-lot check was measured for E1/E4/E6 in notebook 04 and is stored in `results/tables/r5_in_lot.csv`.
 
 ## Keeping these docs true
 

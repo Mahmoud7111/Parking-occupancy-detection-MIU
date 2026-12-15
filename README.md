@@ -93,7 +93,7 @@ Run each on R1–R4 and report one table: rows are experiments, columns are runs
 
 ## Results
 
-Cells are F1 scores for the occupied class. Empty cells were not measured. E1–E4 are measured; E5 (no CLAHE) and E6 (Random Forest) are implemented in notebook 04 but still need execution. This checkout does not contain `data/crops.csv`, `data/crops_no_clahe.csv`, or their crop images, so no B7 metrics or feature rankings are available yet. E2/E3 were run on R1 only. R5 was not run. Every value below comes from a CSV in `results/tables/` (`metrics_*`, `r1_feature_sets.csv`, `svm_cross_lot.csv`, `error_analysis_metrics.csv`).
+Cells are F1 scores for the occupied class. Empty cells were not measured. E1–E6 are measured; E2/E3 were run on R1 only and R5 was not run. The E5 row is the **no-CLAHE** condition paired with E4's fixed SVM configuration; the CLAHE reference column of the ablation reproduces E4 exactly. Every value below comes from a CSV in `results/tables/`: E1 `metrics_*`, E2/E3 `r1_feature_sets.csv`, E4 `svm_cross_lot.csv`, E5 `e5_clahe_ablation.csv`, E6 `e6_random_forest_cross_lot.csv`.
 
 | ID | R1 | R2 | R3 | R4 | R5 |
 |---|---|---|---|---|---|
@@ -101,10 +101,10 @@ Cells are F1 scores for the occupied class. Empty cells were not measured. E1–
 | E2 | 0.7210 | | | | |
 | E3 | 0.7881 | | | | |
 | E4 | 0.8529 | 0.7568 | 0.5832 | 0.9398 | |
-| E5 | | | | | |
-| E6 | | | | | |
+| E5 | 0.8671 | 0.8507 | 0.6395 | 0.9356 | |
+| E6 | 0.7855 | 0.9201 | 0.6090 | 0.8112 | |
 
-E5/E6 methods, output paths and execution status are documented in [`docs/07-model-experiments.md`](docs/07-model-experiments.md). Do not fill their cells until the experiments have run against both crop sets and the required CLAHE crops.
+Two measured findings are worth stating plainly. Removing CLAHE improved mean occupied-class F1 by **+0.0400** across R1–R4 (better on R1–R3, slightly worse on R4), so CLAHE is not helping the cross-lot SVM on this subset. Random Forest was mixed against the E4 SVM: mean F1 change **−0.0017** (better on R2/R3, worse on R1/R4), with `hsv_value_std` (mean importance 0.1012) and `gray_std` (0.0743) as its most-used features. E5/E6 methods, output paths and full measured results are documented in [`docs/07-model-experiments.md`](docs/07-model-experiments.md).
 
 ### Deep learning (future work)
 
@@ -637,7 +637,7 @@ Cut in this order: Random Forest (E6) → HOG → Otsu comparison. Never cut the
 ## Definition of done
 
 - [ ] `crops.csv` and crops built, with class balance and weather tables reported
-- [ ] Features, baseline and SVM working, experiment table E1–E5 filled for R1–R4
+- [ ] Features, baseline and SVM working, experiment table E1–E6 filled for R1–R4
 - [ ] Evaluation includes F1, confusion matrix, per-weather results and count error
 - [ ] Error analysis with 10–15 failure examples
 - [ ] Demo: at least 2 images with colored spots and a free-spot count, plus one failure case

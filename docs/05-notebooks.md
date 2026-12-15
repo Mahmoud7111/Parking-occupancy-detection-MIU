@@ -23,7 +23,7 @@ Run from the repo root so the relative paths in `src/config.py` resolve. The not
 
 `feature_matrix()` accepts `cache=`; the notebooks pass `config.FEATURES_NPZ` (`data/features.npz`, not tracked). The first run extracts all 75,534 crops, later runs load the matrix, and a changed `crops.csv` invalidates it. OpenCV and scikit-image are required for this step, not for CI.
 
-Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, and saves the demo model. Its E5/E6 sections report a clear blocked status instead of writing results when the crop assets are missing. Notebook 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available.
+Notebooks 01 and 02 have saved outputs. Notebook 03 calls the implemented `feature_matrix()` and train-only threshold; 04 adds the tuned grouped SVM, E2–E4 and R1–R4, plus the measured E5 CLAHE ablation and E6 Random Forest, and saves the demo model. Its E5/E6 cells write `e5_clahe_ablation.csv`, `e6_random_forest_cross_lot.csv`, `e6_feature_importance.csv` and matching figures. Notebook 05 replays the runs for error analysis; 06 runs only when local PKLot images/annotations and the saved model are available.
 
 ## The notebook → `src` rule
 

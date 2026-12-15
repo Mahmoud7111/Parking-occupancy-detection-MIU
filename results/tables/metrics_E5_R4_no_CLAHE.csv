@@ -1,0 +1,6 @@
+group,value,n,accuracy,precision,recall,f1
+overall,all,44979,0.9679,0.8921,0.9836,0.9356
+lot,pucpr,44979,0.9679,0.8921,0.9836,0.9356
+weather,cloudy,15796,0.9827,0.8874,0.9817,0.9322
+weather,rainy,8993,0.9335,0.8379,0.9838,0.905
+weather,sunny,20190,0.9717,0.9232,0.9841,0.9527

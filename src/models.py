@@ -237,9 +237,9 @@ def train_random_forest(
         n_jobs=1,
     )
     parameter_grid = {
-        "n_estimators": [100, 200],
+        "n_estimators": [100],
         "max_depth": [None, 20],
-        "min_samples_split": [2, 5],
+        "min_samples_split": [2],
         "min_samples_leaf": [1, 2],
     }
     search = GridSearchCV(

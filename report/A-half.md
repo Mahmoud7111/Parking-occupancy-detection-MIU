@@ -112,6 +112,8 @@ Three details keep the ablation honest:
 
 The enhancement is deterministic: the same crop always produces the same output, so no seed is involved.
 
+E5 tests this choice directly. With the classifier configuration held fixed, the no-CLAHE crops scored a higher mean occupied-class F1 across R1–R4 (**+0.0400**), winning on R1–R3 and losing slightly on R4 (section 8.3). CLAHE remains a reasonable normalisation step, but it does not improve cross-lot SVM performance on this subset, and the report does not claim that it does.
+
 ---
 
 ## 4. Region of interest: spot extraction
@@ -188,7 +190,12 @@ The occupied class is the positive class throughout. This is a deliberate choice
 
 ### 8.3 Scope of the measured results
 
-The measured experiments are **E1–E4** on R1–R4, with E2 (LBP) and E3 (HOG) run on R1 only. E5 (no CLAHE) and E6 (Random Forest) are not measured, and R5 is defined but not run. The results table leaves those cells empty rather than filling them with estimates. Section 9 discusses the numbers that exist.
+The measured experiments are **E1–E6** on R1–R4, with E2 (LBP) and E3 (HOG) run on R1 only. R5 is defined but not run, so its cells stay empty.
+
+- **E5 (CLAHE ablation):** with E4's `C`/`gamma` fixed per run, the no-CLAHE condition scored R1 **0.8671**, R2 **0.8507**, R3 **0.6395**, R4 **0.9356** against the paired CLAHE reference R1 **0.8529**, R2 **0.7568**, R3 **0.5832**, R4 **0.9398**. The CLAHE reference reproduces E4 exactly. Mean F1 change is **+0.0400**, and free-count MAE also improves on R1–R3, so CLAHE does not help here.
+- **E6 (Random Forest):** R1 **0.7855**, R2 **0.9201**, R3 **0.6090**, R4 **0.8112** versus E4's 0.8529/0.7568/0.5832/0.9398; mean F1 change **−0.0017**. Random Forest wins R2 and R3 and loses R1 and R4. Its top mean importances are `hsv_value_std` (0.1012) and `gray_std` (0.0743).
+
+Every cell traces to a saved table: E5 to `results/tables/e5_clahe_ablation.csv` and E6 to `results/tables/e6_random_forest_cross_lot.csv`. The full protocol and limitations are in [`docs/07-model-experiments.md`](../docs/07-model-experiments.md), and section 9 discusses the numbers.
 
 ---
 
@@ -250,12 +257,16 @@ Until then, the honest statement is: **the classical pipeline is the result, and
 | 1,120 dropped empty polygons, crop contract, hashes | [`docs/HANDOFF.md`](../docs/HANDOFF.md) |
 | Split definitions, leak checks, R5 rule | [`src/data.py`](../src/data.py), [`docs/FLOW.md`](../docs/FLOW.md) |
 | Measured experiments and deliberately empty cells | README results table, [`results/tables/error_analysis_metrics.csv`](../results/tables/error_analysis_metrics.csv) |
+| E5 paired CLAHE / no-CLAHE results | [`results/tables/e5_clahe_ablation.csv`](../results/tables/e5_clahe_ablation.csv), [`results/figures/e5_clahe_ablation.png`](../results/figures/e5_clahe_ablation.png) |
+| E6 Random Forest results and feature importance | [`results/tables/e6_random_forest_cross_lot.csv`](../results/tables/e6_random_forest_cross_lot.csv), [`results/tables/e6_feature_importance.csv`](../results/tables/e6_feature_importance.csv) |
 | R1 model used by the demo | [`notebooks/04_svm_and_cross_lot.ipynb`](../notebooks/04_svm_and_cross_lot.ipynb) (`save_model`, R1 `pucpr` split) |
 | Demo free/total counts | figure text in [`results/figures/`](../results/figures/) |
 
 ## Review checklist for Dev B
 
 - [ ] Section 1–4 numbers match `docs/` and `results/tables/`
+- [ ] Section 3's CLAHE statement matches the E5 table
 - [ ] Section 8 wording matches notebooks 04 and 05
+- [ ] Section 8.3 matches `e5_clahe_ablation.csv` and `e6_random_forest_cross_lot.csv`
 - [ ] Demo section matches the three saved overlays
 - [ ] Merge into the main report and renumber sections

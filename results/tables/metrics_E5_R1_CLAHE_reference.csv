@@ -1,0 +1,6 @@
+group,value,n,accuracy,precision,recall,f1
+overall,all,12583,0.8433,0.7616,0.9692,0.8529
+lot,ufpr04,12583,0.8433,0.7616,0.9692,0.8529
+weather,cloudy,4228,0.8534,0.7507,0.9687,0.8458
+weather,rainy,2343,0.8156,0.6229,0.9568,0.7545
+weather,sunny,6012,0.847,0.8029,0.9719,0.8794

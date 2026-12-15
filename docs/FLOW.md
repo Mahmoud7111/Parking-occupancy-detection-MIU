@@ -60,7 +60,7 @@ Everything below is the path a single image takes.
 | 4 | Crop table | `src/crops.py` `build_crops()` | 02 | `data/crops.csv`, `data/crops_no_clahe.csv` | done (A5: 75,534 crops per set) |
 | 5 | Split definition | `src/data.py` `get_split()` | 04 | train/test frames per run | done (A7: by lot and by day) |
 | 6 | Features | `src/features.py` | 03 | `X` matrix, `data/features.npz` | done (B1–B3: 341 values, cached matrix) |
-| 7 | Baseline + models | `src/models.py` | 03, 04 | fitted model, `results/models/svm.joblib` | E1–E4 done; E5/E6 implemented, measurements pending local crop assets (B7) |
+| 7 | Baseline + models | `src/models.py` | 03, 04 | fitted model, `results/models/svm.joblib` | E1–E6 measured on R1–R4 (E2/E3 R1 only, E5 no-CLAHE, E6 Random Forest) |
 | 8 | Metrics | `src/evaluate.py` | 04, 05 | tables, confusion matrix | done (A8: metrics, breakdown, count error) |
 | 9 | Demo overlay | `src/demo.py` | 06 | annotated image | done (A9/B9: overlay + free-space count) |
 
@@ -112,7 +112,7 @@ The frozen hand-off record — exact counts, SHA-256 fingerprints, a pandas-only
 | Reported | F1 per experiment × run, plus accuracy/precision/recall, confusion matrices, per-lot and per-weather breakdowns |
 | Headline | average absolute error of the free-space count per image |
 
-E5/E6 implementation details, their result filenames and the current data blocker are in [`07-model-experiments.md`](07-model-experiments.md). Neither experiment is considered measured until its saved tables are produced from the actual A5 crop sets.
+E5/E6 implementation details, their result filenames and the measured results are in [`07-model-experiments.md`](07-model-experiments.md). Both experiments have run against the actual A5 crop sets.
 
 Each cell of the results table should be reproducible from a stored model file plus a stored prediction table — if a number in the report cannot be traced that way, it does not go in the report.
 

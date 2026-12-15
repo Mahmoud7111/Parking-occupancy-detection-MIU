@@ -14,6 +14,7 @@ Read in order the first time. Each file is self-contained afterwards.
 | 5 | [`05-notebooks.md`](05-notebooks.md) | Kernel setup, run order, the notebook → `src/` rule |
 | 6 | [`06-ci.md`](06-ci.md) | What CI checks, what it deliberately skips, how to run it locally |
 | 7 | [`07-model-experiments.md`](07-model-experiments.md) | E5 paired CLAHE ablation, E6 Random Forest protocol, outputs and measured status |
+| — | [`08-website.md`](08-website.md) | Streamlit website plan: sections, Stitch → Streamlit design adaptation, demo options, phases |
 | — | [`HANDOFF.md`](HANDOFF.md) | What Dev B receives: counts, hashes, load/confirm snippet, caveats |
 
 ## Status

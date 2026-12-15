@@ -164,6 +164,9 @@ Parking-occupancy-detection/
 │   ├── 04-loading-data.md  building and reading the FiftyOne dataset
 │   └── 05-notebooks.md     kernel, run order, notebook → src rule
 └── report/
+    ├── report.md           merged final report, sections 1–13
+    ├── A-half.md           Dev A draft: sections 1–4, 8, 11, 12
+    └── B-half.md           Dev B draft: sections 5–7, 9, 10, 13
 ```
 
 **Rule:** notebooks are for exploring and showing results, `src/` is for reusable functions. When a function works in a notebook, move it into `src/` and import it. This keeps notebooks short and the code reusable for the demo.

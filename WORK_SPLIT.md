@@ -108,7 +108,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | A8 | `evaluate.py`: metrics, confusion matrix, per-lot and per-weather breakdown, free-spot count error | 8–10 Dec | A7 | `report()` returns the metric dict and saves the figure; tested with the dummy predictor | done |
 | A9 | Full-image demo: predict per spot, green/red polygons, "Free: X / Total" | 10–12 Dec | A8 + model from B | 2–3 demo images produced with the real model | done |
 | A10 | **Checkpoint review (13 Dec)**; the CNN/YOLO comparison is deferred to future work and no extension code is written | 13 Dec | checkpoint passed | Checkpoint passed; the comparison is documented under Future work in README | future work |
-| A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | reviewed by Dev B; final merge pending |
+| A11 | Report sections for the A half | 12–16 Dec | | Sections reviewed by Dev B | reviewed and merged into `report/report.md` |
 
 **Notes**
 
@@ -131,7 +131,7 @@ Dev B can't compute features on crops that don't exist yet. To avoid waiting:
 | B7 | CLAHE ablation (E5) and Random Forest with feature importance (E6) | 11–12 Dec | B6 | E5 uses A's non-CLAHE crops; E6 row plus an importance plot | done — E5/E6 measured on R1–R4; tables and figures saved in `results/` |
 | B8 | Error analysis: 10–15 wrong crops, group by cause, per-weather results | 12–14 Dec | B6 | Failure grid saved; causes grouped into the four categories | done |
 | B9 | Save the final model for the demo (`joblib`) | **11 Dec** | B6 | Dev A can load the model and run the demo | done |
-| B10 | Report sections for the B half | 12–16 Dec | | Sections reviewed by Dev A | draft complete in `report/B-half.md`; Dev A review pending |
+| B10 | Report sections for the B half | 12–16 Dec | | Sections reviewed by Dev A | draft merged into `report/report.md`; Dev A review pending |
 
 **Notes**
 

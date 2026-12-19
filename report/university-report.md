@@ -345,6 +345,9 @@ The review is a small, purposive sample, not a random sample of all errors, so t
 
 The trained pipeline is exposed through a **Streamlit** web application. It reuses the same inference functions as the notebook demo (`src/demo.py`): load an image and its polygons, project each polygon, warp the crop, apply CLAHE, compute the 341-value feature vector, predict with the saved SVM, and draw the result.
 
+- **Live application:** https://parking-occupancy-detectionn.streamlit.app/
+- **Source code (GitHub):** https://github.com/omar-abass/Parking-occupancy-detection
+
 The application has the following sections.
 
 ### 3.1 Home Section
@@ -418,3 +421,5 @@ The main model is the tuned RBF SVM on all features. It beats the one-threshold 
 3. FiftyOne documentation: https://docs.voxel51.com/
 4. OpenCV documentation: https://docs.opencv.org/
 5. scikit-learn documentation: https://scikit-learn.org/
+6. Project repository (GitHub): https://github.com/omar-abass/Parking-occupancy-detection
+7. Live web application: https://parking-occupancy-detectionn.streamlit.app/

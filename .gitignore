@@ -38,6 +38,9 @@ results/models/*
 *.h5
 *.ckpt
 
+# Allowlist the compact (~1 MB) demo SVM so Streamlit Community Cloud can run live uploads
+!results/models/svm.joblib
+
 # --- Generated figures and tables ---
 # Uncomment to keep report assets out of Git as well.
 # results/figures/*

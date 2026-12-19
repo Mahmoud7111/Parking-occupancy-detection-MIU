@@ -475,19 +475,26 @@ def render_try_yourself() -> None:
             ]
         )
     else:
-        tab_overlays, tab_live = st.tabs(
+        tab_overlays, tab_live, tab_random = st.tabs(
             [
                 "Full-Lot Overlays (Precomputed)",
-                "Upload a Spot (Local Only)",
+                "Upload a Spot (Live)",
+                "Random PKLot Crop (Live)",
             ]
         )
-        tab_random = None
 
     with tab_live:
         if not ld.has_local_model():
             st.info(
-                "Local model `results/models/svm.joblib` not found on this host. "
-                "Switch to **Full-Lot Overlays (Precomputed)** to inspect committed results."
+                "To enable live **Upload a Spot** on Streamlit Community Cloud without "
+                "committing `results/models/svm.joblib` (~1 MB) to Git:\n\n"
+                "1. Upload `results/models/svm.joblib` to a **GitHub Release** on this repo "
+                "(or Hugging Face Hub).\n"
+                "2. In Streamlit Community Cloud → **App settings → Secrets**, add:\n"
+                "   ```toml\n"
+                '   MODEL_URL = "https://github.com/omar-abass/Parking-occupancy-detection/releases/download/<tag>/svm.joblib"\n'
+                "   ```\n"
+                "3. Reboot the app — this tab activates automatically."
             )
         else:
             up_col, opt_col = st.columns([2, 1], gap="medium")
@@ -549,76 +556,75 @@ def render_try_yourself() -> None:
                     unsafe_allow_html=True,
                 )
 
-    if tab_random is not None:
-        with tab_random:
-            if not ld.has_local_crops():
-                st.info(
-                    "Requires local `data/crops.csv`. "
-                    "Use **Full-Lot Overlays (Precomputed)** when running without local data."
-                )
-            else:
-                crops_df = ld.load_local_crop_table()
-                if crops_df is not None and not crops_df.empty:
-                    c_lot, c_w, c_btn = st.columns([1.2, 1.2, 1.2], gap="medium")
-                    with c_lot:
-                        pick_lot = st.selectbox(
-                            "Lot", ["All", "pucpr", "ufpr04", "ufpr05"], key="rand_lot"
-                        )
-                    with c_w:
-                        pick_weather = st.selectbox(
-                            "Weather", ["All", "sunny", "cloudy", "rainy"], key="rand_weather"
-                        )
-                    with c_btn:
-                        st.write("")
-                        if st.button("Pick Random Spot ↻", type="primary", use_container_width=True):
-                            pool = crops_df
-                            if pick_lot != "All":
-                                pool = pool[pool["lot"] == pick_lot]
-                            if pick_weather != "All":
-                                pool = pool[pool["weather"] == pick_weather]
-                            if not pool.empty:
-                                st.session_state["rand_crop_row"] = (
-                                    pool.sample(1).iloc[0].to_dict()
-                                )
+    with tab_random:
+        if not (ld.has_local_model() and ld.has_local_crops()):
+            st.info(
+                "Requires local `data/crops.csv` and `results/models/svm.joblib` "
+                "(75,534 crops are gitignored). Run locally to browse random PKLot crops."
+            )
+        else:
+            crops_df = ld.load_local_crop_table()
+            if crops_df is not None and not crops_df.empty:
+                c_lot, c_w, c_btn = st.columns([1.2, 1.2, 1.2], gap="medium")
+                with c_lot:
+                    pick_lot = st.selectbox(
+                        "Lot", ["All", "pucpr", "ufpr04", "ufpr05"], key="rand_lot"
+                    )
+                with c_w:
+                    pick_weather = st.selectbox(
+                        "Weather", ["All", "sunny", "cloudy", "rainy"], key="rand_weather"
+                    )
+                with c_btn:
+                    st.write("")
+                    if st.button("Pick Random Spot ↻", type="primary", use_container_width=True):
+                        pool = crops_df
+                        if pick_lot != "All":
+                            pool = pool[pool["lot"] == pick_lot]
+                        if pick_weather != "All":
+                            pool = pool[pool["weather"] == pick_weather]
+                        if not pool.empty:
+                            st.session_state["rand_crop_row"] = (
+                                pool.sample(1).iloc[0].to_dict()
+                            )
 
-                    row = st.session_state.get("rand_crop_row")
-                    if row is None:
-                        row = crops_df.sample(1, random_state=42).iloc[0].to_dict()
-                        st.session_state["rand_crop_row"] = row
+                row = st.session_state.get("rand_crop_row")
+                if row is None:
+                    row = crops_df.sample(1, random_state=42).iloc[0].to_dict()
+                    st.session_state["rand_crop_row"] = row
 
-                    try:
-                        crop_bgr = ld.read_local_crop(str(row["crop_path"]))
-                        # data/crops.csv PNGs already have CLAHE applied.
-                        result = ld.classify_crop_image(crop_bgr, apply_enhance=False)
-                        true_lbl = "Occupied" if int(row["label"]) == 1 else "Empty"
-                        correct = result["pred"] == int(row["label"])
+                try:
+                    crop_bgr = ld.read_local_crop(str(row["crop_path"]))
+                    # data/crops.csv PNGs already have CLAHE applied.
+                    result = ld.classify_crop_image(crop_bgr, apply_enhance=False)
+                    true_lbl = "Occupied" if int(row["label"]) == 1 else "Empty"
+                    correct = result["pred"] == int(row["label"])
 
-                        m1, m2, m3, m4 = st.columns(4)
-                        m1.metric("Prediction", result["label"])
-                        m2.metric("Ground Truth", true_lbl)
-                        m3.metric("Result", "Correct ✓" if correct else "Wrong ✗")
-                        m4.metric("Lot / Weather", f"{row['lot']} · {row['weather']}")
+                    m1, m2, m3, m4 = st.columns(4)
+                    m1.metric("Prediction", result["label"])
+                    m2.metric("Ground Truth", true_lbl)
+                    m3.metric("Result", "Correct ✓" if correct else "Wrong ✗")
+                    m4.metric("Lot / Weather", f"{row['lot']} · {row['weather']}")
 
-                        i1, i2 = st.columns(2, gap="medium")
-                        i1.image(
-                            result["processed_rgb"],
-                            caption=f"{row['image_id']} (spot {row['spot_id']}, 64×64)",
-                            use_container_width=True,
-                        )
-                        i2.image(
-                            result["edges"],
-                            caption="Closed Canny edge map",
-                            use_container_width=True,
-                        )
+                    i1, i2 = st.columns(2, gap="medium")
+                    i1.image(
+                        result["processed_rgb"],
+                        caption=f"{row['image_id']} (spot {row['spot_id']}, 64×64)",
+                        use_container_width=True,
+                    )
+                    i2.image(
+                        result["edges"],
+                        caption="Closed Canny edge map",
+                        use_container_width=True,
+                    )
 
-                        sc = result["scalars"]
-                        s1, s2, s3, s4 = st.columns(4)
-                        s1.metric("Edge Density", f"{sc['edge_density']:.4f}")
-                        s2.metric("Blob Area Ratio", f"{sc['blob_area_ratio']:.4f}")
-                        s3.metric("Gray Std", f"{sc['gray_std']:.2f}")
-                        s4.metric("HSV Value Std", f"{sc['hsv_value_std']:.2f}")
-                    except Exception as exc:
-                        st.error(f"Could not classify sample crop: {exc}")
+                    sc = result["scalars"]
+                    s1, s2, s3, s4 = st.columns(4)
+                    s1.metric("Edge Density", f"{sc['edge_density']:.4f}")
+                    s2.metric("Blob Area Ratio", f"{sc['blob_area_ratio']:.4f}")
+                    s3.metric("Gray Std", f"{sc['gray_std']:.2f}")
+                    s4.metric("HSV Value Std", f"{sc['hsv_value_std']:.2f}")
+                except Exception as exc:
+                    st.error(f"Could not classify sample crop: {exc}")
 
     with tab_overlays:
         c_sel1, c_sel2 = st.columns([1.2, 2], gap="medium")

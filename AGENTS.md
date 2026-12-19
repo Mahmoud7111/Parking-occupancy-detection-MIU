@@ -28,7 +28,7 @@ Do not infer the dataset layout, the split definitions, or the field names. They
 |---|---|
 | **Never `git commit`, `git push`, or amend without explicit permission** | the user reviews every commit |
 | **Never use conda**; use `.venv` and `pip` | reproducibility, and it is what the docs promise |
-| **Never commit data or models** (`data/`, `results/models/`) | ~1.6 GB and regenerable |
+| **Never commit data or large models** (`data/`, `results/models/` except `svm.joblib`) | ~1.6 GB and regenerable; only the ~1 MB demo `results/models/svm.joblib` is allowlisted for the website |
 | **Never start the full 4.2 GB download unprompted** | it takes hours; the subset is approved |
 | **Never invent numbers** for the report or the README results table | every cell must trace to `results/tables/` |
 | **Never do a random row-level train/test split** | consecutive frames are near-duplicates; it fakes accuracy |

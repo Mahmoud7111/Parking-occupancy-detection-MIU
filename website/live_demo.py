@@ -1,7 +1,10 @@
-"""Thin local-inference helpers calling src/ for the Try Yourself page."""
+"""Thin local/cloud inference helpers calling src/ for the Try Yourself page."""
 
 from __future__ import annotations
 
+import os
+import tempfile
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -11,9 +14,36 @@ import streamlit as st
 from src import config
 
 
+def _model_url() -> str | None:
+    """Return MODEL_URL from env or Streamlit secrets if configured."""
+    env_url = os.environ.get("MODEL_URL", "").strip()
+    if env_url:
+        return env_url
+    try:
+        secret_url = str(st.secrets.get("MODEL_URL", "")).strip()
+        return secret_url or None
+    except Exception:
+        return None
+
+
+def _resolve_model_path() -> Path | None:
+    """Return local svm.joblib path, or download it once from MODEL_URL."""
+    if config.MODEL_PATH.is_file():
+        return config.MODEL_PATH
+
+    url = _model_url()
+    if not url:
+        return None
+
+    cache_path = Path(tempfile.gettempdir()) / "parking_cv_svm.joblib"
+    if not cache_path.is_file():
+        urllib.request.urlretrieve(url, cache_path)
+    return cache_path
+
+
 def has_local_model() -> bool:
-    """Return True when the trained SVM artifact exists locally."""
-    return config.MODEL_PATH.is_file()
+    """Return True when svm.joblib exists locally or MODEL_URL is configured."""
+    return config.MODEL_PATH.is_file() or bool(_model_url())
 
 
 def has_local_crops() -> bool:
@@ -21,12 +51,17 @@ def has_local_crops() -> bool:
     return config.CROPS_CSV.is_file()
 
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner="Loading SVM model…")
 def get_model() -> Any:
-    """Load and cache the local model artifact via src.demo.load_model()."""
+    """Load and cache the model artifact via src.demo.load_model()."""
     from src.demo import load_model
 
-    return load_model(config.MODEL_PATH)
+    path = _resolve_model_path()
+    if path is None:
+        raise FileNotFoundError(
+            f"No local model at {config.MODEL_PATH} and no MODEL_URL configured."
+        )
+    return load_model(path)
 
 
 @st.cache_data(show_spinner=False)

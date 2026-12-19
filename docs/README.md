@@ -15,6 +15,7 @@ Read in order the first time. Each file is self-contained afterwards.
 | 6 | [`06-ci.md`](06-ci.md) | What CI checks, what it deliberately skips, how to run it locally |
 | 7 | [`07-model-experiments.md`](07-model-experiments.md) | E5 paired CLAHE ablation, E6 Random Forest protocol, outputs and measured status |
 | — | [`08-website.md`](08-website.md) | Streamlit website plan: sections, Stitch → Streamlit design adaptation, demo options, phases |
+| — | [`summary.md`](summary.md) | Whole-project summary: pipeline, E/R meaning, experiments, results, error analysis, limitations |
 | — | [`HANDOFF.md`](HANDOFF.md) | What Dev B receives: counts, hashes, load/confirm snippet, caveats |
 
 ## Status
@@ -41,6 +42,7 @@ What is actually built right now, versus what is a stub waiting for you.
 | Metrics | `src/evaluate.py` | done: `report()` writes the confusion figure, `metrics_<name>.csv` and the per-image `count_error_<name>.csv` |
 | Error analysis (B8) | `notebooks/05`, `results/tables/error_review.csv` | done: 24 unique reviewed crops grouped into the four README causes, with per-lot/per-weather tables |
 | Full-image demo | `src/demo.py` | done: `load_model`, `predict_spots`, `draw_results`, `run_demo` with a free-space count |
+| Streamlit website | `website/`, `requirements-website.txt` | done: 6-page showcase adapted from Stitch with real `results/` data and CSS reveal animations; see [`08-website.md`](08-website.md) |
 | CI (lint, tests, docs, notebooks) | `.github/workflows/ci.yml` | done, see [`06-ci.md`](06-ci.md) |
 
 "Stub" means the file exists with the right function names and docstrings, and the body is `raise NotImplementedError`. That is deliberate: you prototype in a notebook, then move the working version into `src/`.

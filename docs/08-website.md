@@ -1,7 +1,14 @@
 # Website plan — Streamlit showcase for Parking Occupancy Detection
 
 ## Status
-Plan only. No Streamlit code written yet. The user will implement later; this file is the spec to implement from.
+Implemented in `website/` (`app.py`, `pages.py`, `data_loader.py`, `styles.py`) with isolated dependencies in `requirements-website.txt`. Design tokens and two-tone midnight-slate sidebar layout were adapted from Google Stitch (`ParkingCV`, project `14170788609768881771`) with compositor-only CSS reveal animations (`transform` + `opacity`, `prefers-reduced-motion` fallback, pointer-gated hovers).
+
+Run locally from `.venv`:
+
+```bash
+pip install -r requirements-website.txt
+streamlit run website/app.py
+```
 
 ## 1. Objective
 Build a Streamlit website that presents this course project to visitors:
@@ -51,7 +58,8 @@ Raw OpenCV `(0, 255, 0)` / `(0, 0, 255)` are too neon for UI backgrounds, so use
 | Border | `border-subtle` | `#E2E8F0` | Card outlines and dividers |
 | Text primary | `text-primary` | `#0F172A` | Headings, metric values |
 | Text secondary | `text-muted` | `#475569` | Captions, axis notes, subtitles |
-| Primary accent (CTA / nav) | `accent-primary` | `#2563EB` | Primary CTA button, active nav state, links |
+| Sidebar (two-tone support) | `support-surface` | `#111C2D` (elevated `#263143`) | Midnight slate sidebar navigation |
+| Primary accent (CTA / active nav) | `accent-primary` | `#C2410C` (bright `#F26330`, tint `#FFEDE8`) | Primary CTA button, active nav pill, stepper accents |
 | Semantic empty / pass | `status-empty` | `#16A34A` (tint `#DCFCE7`) | Empty-spot badges, positive deltas |
 | Semantic occupied / alert | `status-occupied` | `#DC2626` (tint `#FEE2E2`) | Occupied-spot badges, error/failure highlights |
 | Semantic warning / transfer gap | `status-warn` | `#D97706` (tint `#FEF3C7`) | Cross-lot transfer caveat callouts |

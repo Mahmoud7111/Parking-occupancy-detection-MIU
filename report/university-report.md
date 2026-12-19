@@ -3,7 +3,7 @@
 **Course:** Image Processing  
 **University:** Misr International University  
 **Term:** Fall 2026  
-**Authors:** Omar Abass – [student ID], Mahmoud Sayed – [student ID]  
+**Authors:** Omar Mohammed – 2024/05665, Mahmoud Sayed – 2024/06330  
 **Date:** 15 December 2026
 
 ---
